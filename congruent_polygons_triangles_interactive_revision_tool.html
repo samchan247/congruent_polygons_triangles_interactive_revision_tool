@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Properties of Congruent Polygons & Triangles — Interactive Revision Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="safeRenderAllMath()"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    svg.interactive-svg {
+      touch-action: none;
+      user-select: none;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-lg shadow">
+          ≅
+        </div>
+        <div>
+          <h1 id="navTitle" class="font-bold text-base sm:text-lg leading-tight tracking-tight">
+            Properties of Congruent Polygons &amp; Triangles
+          </h1>
+          <p id="navSubtitle" class="text-xs text-slate-400">
+            Interactive Geometry Revision Tool
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <div id="slideDots" class="flex items-center gap-1.5"></div>
+        <span id="slideCounter" class="ml-2 text-xs font-semibold bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full">
+          1 / 8
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button
+          id="langToggleBtn"
+          type="button"
+          onclick="toggleLanguage()"
+          class="px-4 py-2 rounded-xl font-bold text-sm bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2 border border-sky-300/30"
+          title="Switch between English and Traditional Chinese"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span id="langBtnLabel">Chi / Eng</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Slide Viewport -->
+  <main class="flex-grow flex items-center justify-center p-3 sm:p-5">
+    <div id="slideContainer" class="w-full max-w-6xl bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden min-h-[580px] flex flex-col justify-between">
+      <!-- Dynamic Slide Content -->
+    </div>
+  </main>
+
+  <!-- Bottom Slide Controls -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <button
+        id="prevBtn"
+        type="button"
+        onclick="changeSlide(-1)"
+        class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 shrink-0"
+      >
+        <span>←</span>
+        <span id="prevLabel">Previous</span>
+      </button>
+
+      <div id="slideTopicBar" class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-500 overflow-x-auto">
+        <!-- Slide pills -->
+      </div>
+
+      <button
+        id="nextBtn"
+        type="button"
+        onclick="changeSlide(1)"
+        class="px-4 py-2 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:pointer-events-none transition shadow-sm flex items-center gap-1.5 shrink-0"
+      >
+        <span id="nextLabel">Next</span>
+        <span>→</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & BILINGUAL CONTENT (ENGLISH / TRADITIONAL CHINESE)
+    // =========================================================================
+    let currentLang = 'en';
+    let currentSlide = 0;
+    const totalSlides = 8;
+
+    const COLORS = {
+      red: '#ef4444',
+      blue: '#2563eb',
+      green: '#16a34a',
+      amber: '#d97706'
+    };
+
+    const i18n = {
+      en: {
+        navTitle: 'Properties of Congruent Polygons & Triangles',
+        navSubtitle: 'Interactive Geometry Revision Tool',
+        langBtnLabel: 'Chi / Eng (中文)',
+        prev: 'Previous',
+        next: 'Next',
+        slideNames: [
+          '1. Cover',
+          '2. Triangles',
+          '3. Polygons',
+          '4. Rigid Motions',
+          '5. Overlap Lab',
+          '6. 20 Graded Steps',
+          '7. 10 Fill-Blanks',
+          '8. MC Quiz'
+        ],
+        // Slide 1
+        s1Tag: 'HK Secondary Mathematics • Geometry Revision Notes',
+        s1Title: 'Properties of Congruent Polygons & Triangles',
+        s1Subtitle: 'Explore color-coded corresponding vertices, angles, and sides, test rigid-motion superposition in a live SVG workspace, and master 20 step-by-step guided exercises.',
+        s1StartBtn: 'Start Revision Deck →',
+        s1LabBtn: 'Interactive Overlap Lab',
+        s1ExBtn: '20 Graded Exercises',
+        s1ObjTitle: 'Learning Objectives:',
+        s1Objs: [
+          'Identify corresponding vertices, angles, and sides using exact vertex order ($ABCD \\cong PQRS$, $\\triangle ABC \\cong \\triangle XYZ$).',
+          'Verify congruence by translation, rotation, and reflection superposition.',
+          'Apply $\\text{SSS}$, $\\text{SAS}$, $\\text{ASA}$, $\\text{AAS}$, and $\\text{RHS}$ in structured geometrical proofs.'
+        ],
+
+        // Slide 2: Congruent Triangles
+        s2Title: 'Properties of Congruent Triangles ($\\triangle ABC \\cong \\triangle XYZ$)',
+        s2Sub: 'If two triangles are congruent, all pairs of corresponding sides and corresponding angles are equal, even after rotation or reflection.',
+        s2SidesTitle: '1. Equal Corresponding Sides ($\\text{corr. sides, } \\cong\\triangle\\text{s}$)',
+        s2AnglesTitle: '2. Equal Corresponding Angles ($\\text{corr. } \\angle\\text{s, } \\cong\\triangle\\text{s}$)',
+        s2TestsTitle: '3. Five Congruence Tests for Triangles',
+        s2TestsList: [
+          { code: '$\\text{SSS}$', desc: '3 pairs of equal sides' },
+          { code: '$\\text{SAS}$', desc: '2 sides & included angle' },
+          { code: '$\\text{ASA}$', desc: '2 angles & included side' },
+          { code: '$\\text{AAS}$', desc: '2 angles & non-included side' },
+          { code: '$\\text{RHS}$', desc: 'Right angle, hypotenuse & 1 side' }
+        ],
+        s2Trap: 'Note: $\\text{AAA}$ (3 equal angles) and $\\text{SSA}$ (non-included angle) do NOT prove congruence.',
+
+        // Slide 3: Congruent Polygons
+        s3Title: 'Properties of Congruent Polygons ($ABCD \\cong PQRS$)',
+        s3DefTitle: 'Definition & Congruence Symbol ($\\cong$)',
+        s3DefText: 'Two polygons are congruent if they have the exact same shape and size. When superimposed, all corresponding vertices, angles, and sides coincide completely.',
+        s3OrderTitle: 'Crucial Rule: Vertex Order Matters!',
+        s3OrderText: 'Writing $ABCD \\cong PQRS$ defines the exact correspondence: $A\\leftrightarrow P$, $B\\leftrightarrow Q$, $C\\leftrightarrow R$, and $D\\leftrightarrow S$.',
+        s3ColorLegend: 'Color-Coded Corresponding Parts:',
+        s3Red: 'Red Group: Vertex $A = P$, $\\angle A = \\angle P$, Side $AB = PQ$',
+        s3Blue: 'Blue Group: Vertex $B = Q$, $\\angle B = \\angle Q$, Side $BC = QR$',
+        s3Green: 'Green Group: Vertex $C = R$, $\\angle C = \\angle R$, Side $CD = RS$',
+        s3Amber: 'Amber Group: Vertex $D = S$, $\\angle D = \\angle S$, Side $DA = SP$',
+
+        // Slide 4: Rigid Motions & Overlap Verification
+        s4Title: 'Rigid Motions & Overlap Verification',
+        s4Sub: 'Congruent figures preserve all side lengths and interior angles under three rigid motions:',
+        s4Cards: [
+          {
+            title: '1. Translation (Slide)',
+            desc: 'Shifting $\\triangle ABC$ along a vector maps $A\\to P$, $B\\to Q$, $C\\to R$ without changing orientation or size.'
+          },
+          {
+            title: '2. Rotation (Turn)',
+            desc: 'Turning $\\triangle ABC$ about a fixed point $O$ aligns corresponding edges $AB=PQ$, $BC=QR$, $CA=RP$.'
+          },
+          {
+            title: '3. Reflection (Flip)',
+            desc: 'Flipping $\\triangle ABC$ across a mirror line produces a mirror-image congruent triangle $\\triangle PQR$ with identical measurements.'
+          }
+        ],
+        s4Footer: 'Superposition Principle: If Figure I can be mapped onto Figure II by translation, rotation, and/or reflection so that they fit completely, then Figure I $\\cong$ Figure II.',
+
+        // Slide 5: Interactive Overlap & Drag Explorer
+        s5Title: 'Interactive SVG Overlap & Drag Explorer',
+        s5Sub: 'Drag the dashed figure ($\\triangle PQR$ / $PQRS$) onto the solid figure ($\\triangle ABC$ / $ABCD$), or use rotation and reflection controls to test exact superposition.',
+        s5ModeTri: 'Triangles ($\\triangle ABC$ & $\\triangle PQR$)',
+        s5ModePoly: 'Quadrilaterals ($ABCD$ & $PQRS$)',
+        s5Rotate: 'Rotation Angle ($\\theta$):',
+        s5FlipBtn: 'Flip Horizontally (Reflection)',
+        s5SnapBtn: 'Snap to Overlap',
+        s5ResetBtn: 'Reset Position',
+        s5DragHint: 'Drag the dashed SVG shape with mouse or touch!',
+        s5StatusUnmatched: 'Status: Separated — Drag, rotate, or flip to overlap onto the reference figure.',
+        s5StatusMatched: 'PERFECT OVERLAP! All corresponding vertices, angles, and sides coincide completely!',
+        s5MatchedListTitle: 'Corresponding Parts Check:',
+
+        // Slide 6: 20 Graded Step-by-Step Guided Exercises
+        gTitle: '20 Graded Fill-in-the-Blank Step Exercises',
+        gSub: 'Complete each step sequentially. Geometrical reason blanks offer 4 options (A–D); value blanks check exact numbers or segments.',
+        gFilterAll: 'All (20)',
+        gFilterCalc: 'Q1–Q6: Unknowns',
+        gFilterProof: 'Q7–Q20: Proofs',
+        gCompletedLabel: 'Completed:',
+        gCheckStepBtn: 'Check Step',
+        gHintBtn: 'Hint',
+        gRevealStepBtn: 'Reveal',
+        gResetExBtn: 'Reset',
+        gStepLabel: 'Step',
+        gLockedText: 'Complete the previous step to unlock.',
+        gCorrectBadge: 'Correct!',
+        gWrongBadge: 'Incorrect — review the red highlight and hint below.',
+        gCompletedBanner: 'Exercise Complete! All steps verified.',
+
+        // Slide 7: 10 Fill-in-the-Blank Questions
+        s7Title: 'Quiz of 10 Fill-in-the-Blank Questions',
+        s7Sub: 'Refer to each vector SVG figure and type the missing value, side, or congruence reason.',
+        s7CheckBtn: 'Check All Answers',
+        s7ResetBtn: 'Clear & Retry',
+        s7ShowAnsBtn: 'Show Solutions',
+        s7ScorePrefix: 'Score:',
+
+        // Slide 8: Multiple-Choice Quiz
+        s8Title: 'Multiple-Choice Concept & Proof Quiz (10 Questions)',
+        s8Sub: 'Select the best option for each question to view immediate feedback and explanations.',
+        s8ResetBtn: 'Reset Quiz',
+        s8ScorePrefix: 'Score:'
+      },
+      zh: {
+        navTitle: '全等多邊形及全等三角形的性質',
+        navSubtitle: '互動幾何溫習筆記與練習工具',
+        langBtnLabel: 'Chi / Eng (English)',
+        prev: '上一頁',
+        next: '下一頁',
+        slideNames: [
+          '1. 封面',
+          '2. 全等三角形',
+          '3. 全等多邊形',
+          '4. 剛體變換重合',
+          '5. 互動重疊實驗室',
+          '6. 20題分步練習',
+          '7. 10題填充小測驗',
+          '8. 多項選擇題'
+        ],
+        // Slide 1
+        s1Tag: '香港中學數學 • 幾何溫習筆記',
+        s1Title: '全等多邊形及全等三角形的性質',
+        s1Subtitle: '透過顏色標記的對應點、對應角及對應邊 SVG 圖像，配合互動拖曳重疊實驗室及 20 題教科書分步引導練習，全面掌握全等幾何。',
+        s1StartBtn: '開始溫習 →',
+        s1LabBtn: '互動重疊實驗室',
+        s1ExBtn: '20題分步練習',
+        s1ObjTitle: '學習重點：',
+        s1Objs: [
+          '根據頂點書寫順序（$ABCD \\cong PQRS$、$\\triangle ABC \\cong \\triangle XYZ$）準確找出對應點、對應角及對應邊。',
+          '透過平移、旋轉及反射等剛體變換驗證兩個圖形完全重合。',
+          '運用 $\\text{SSS}$、$\\text{SAS}$、$\\text{ASA}$、$\\text{AAS}$ 及 $\\text{RHS}$ 完成規範的幾何證明。'
+        ],
+
+        // Slide 2: Congruent Triangles
+        s2Title: '全等三角形的性質 ($\\triangle ABC \\cong \\triangle XYZ$)',
+        s2Sub: '若兩個三角形全等，即使經過旋轉或反射，它們的對應邊長度及對應角大小依然完全相等。',
+        s2SidesTitle: '1. 對應邊相等 ($\\text{corr. sides, } \\cong\\triangle\\text{s}$)',
+        s2AnglesTitle: '2. 對應角相等 ($\\text{corr. } \\angle\\text{s, } \\cong\\triangle\\text{s}$)',
+        s2TestsTitle: '3. 全等三角形五大判定條件',
+        s2TestsList: [
+          { code: '$\\text{SSS}$', desc: '三邊相等' },
+          { code: '$\\text{SAS}$', desc: '兩邊及其夾角相等' },
+          { code: '$\\text{ASA}$', desc: '兩角及其夾邊相等' },
+          { code: '$\\text{AAS}$', desc: '兩角及一非夾邊相等' },
+          { code: '$\\text{RHS}$', desc: '直角、斜邊及一直角邊相等' }
+        ],
+        s2Trap: '注意：$\\text{AAA}$（三角相等）及 $\\text{SSA}$（兩邊及非夾角）並不能證明兩個三角形全等！',
+
+        // Slide 3: Congruent Polygons
+        s3Title: '全等多邊形的性質 ($ABCD \\cong PQRS$)',
+        s3DefTitle: '定義與全等符號 ($\\cong$)',
+        s3DefText: '若兩個多邊形的形狀和大小完全相同，它們便稱為全等多邊形。當兩者重合時，所有對應點、對應角及對應邊均完全疊合。',
+        s3OrderTitle: '重要法則：頂點書寫順序必須對應！',
+        s3OrderText: '寫作 $ABCD \\cong PQRS$ 代表精確配對：$A\\leftrightarrow P$、$B\\leftrightarrow Q$、$C\\leftrightarrow R$ 及 $D\\leftrightarrow S$。',
+        s3ColorLegend: '顏色標記對應部分：',
+        s3Red: '紅色組：對應點 $A = P$，對應角 $\\angle A = \\angle P$，對應邊 $AB = PQ$',
+        s3Blue: '藍色組：對應點 $B = Q$，對應角 $\\angle B = \\angle Q$，對應邊 $BC = QR$',
+        s3Green: '綠色組：對應點 $C = R$，對應角 $\\angle C = \\angle R$，對應邊 $CD = RS$',
+        s3Amber: '橙色組：對應點 $D = S$，對應角 $\\angle D = \\angle S$，對應邊 $DA = SP$',
+
+        // Slide 4: Rigid Motions & Overlap Verification
+        s4Title: '剛體變換與重疊驗證',
+        s4Sub: '全等圖形在以下三種剛體變換下，所有邊長與內角均保持不變：',
+        s4Cards: [
+          {
+            title: '1. 平移 (Translation)',
+            desc: '將 $\\triangle ABC$ 沿指定方向移動至 $\\triangle PQR$，形狀、大小及方向均不改變。'
+          },
+          {
+            title: '2. 旋轉 (Rotation)',
+            desc: '將 $\\triangle ABC$ 繞定點 $O$ 旋轉後與 $\\triangle PQR$ 重合，對應邊與對應角完全相等。'
+          },
+          {
+            title: '3. 反射 (Reflection)',
+            desc: '將 $\\triangle ABC$ 沿反射軸翻轉成鏡像 $\\triangle PQR$，兩者依然完全全等。'
+          }
+        ],
+        s4Footer: '重合原理：若圖形 I 經過平移、旋轉或反射後能與圖形 II 完全疊合，則圖形 I $\\cong$ 圖形 II。',
+
+        // Slide 5: Interactive Overlap & Drag Explorer
+        s5Title: '互動 SVG 重疊與拖曳實驗室',
+        s5Sub: '用滑鼠或手指拖曳虛線圖形（$\\triangle PQR$ / $PQRS$），並配合旋轉與反射按鈕，將它完全重合到實線圖形（$\\triangle ABC$ / $ABCD$）上。',
+        s5ModeTri: '全等三角形 ($\\triangle ABC$ & $\\triangle PQR$)',
+        s5ModePoly: '全等四邊形 ($ABCD$ & $PQRS$)',
+        s5Rotate: '旋轉角度 ($\\theta$)：',
+        s5FlipBtn: '水平反射 / 翻轉',
+        s5SnapBtn: '自動對齊重合',
+        s5ResetBtn: '重設位置',
+        s5DragHint: '直接在 SVG 畫布上按住並拖曳虛線圖形！',
+        s5StatusUnmatched: '狀態：尚未重合 — 請拖曳、旋轉或反射圖形以疊合到基準圖形上。',
+        s5StatusMatched: '完全重合！所有對應點、對應角及對應邊已精確疊合！',
+        s5MatchedListTitle: '即時對應部分配對檢查：',
+
+        // Slide 6: 20 Graded Step-by-Step Guided Exercises
+        gTitle: '20 題分步引導填充練習',
+        gSub: '請按步驟順次完成。幾何證明理由設有 4 個選項（A–D）；數值或線段空格請直接輸入答案。',
+        gFilterAll: '全部 (20題)',
+        gFilterCalc: '第1–6題：求未知量',
+        gFilterProof: '第7–20題：全等證明',
+        gCompletedLabel: '已完成：',
+        gCheckStepBtn: '核對此步',
+        gHintBtn: '提示',
+        gRevealStepBtn: '顯示答案',
+        gResetExBtn: '重設',
+        gStepLabel: '步驟',
+        gLockedText: '請先完成上一個步驟以解鎖此步。',
+        gCorrectBadge: '正確！',
+        gWrongBadge: '答案不正確 — 請查看紅色標示及下方提示。',
+        gCompletedBanner: '本題已完成！所有步驟均已正確驗證。',
+
+        // Slide 7: 10 Fill-in-the-Blank Questions
+        s7Title: '10 題填充小測驗',
+        s7Sub: '觀察附有斜體大寫字母與標記的 SVG 幾何圖形，在空格內填寫正確答案。',
+        s7CheckBtn: '核對全部答案',
+        s7ResetBtn: '清除重做',
+        s7ShowAnsBtn: '顯示標準答案',
+        s7ScorePrefix: '得分：',
+
+        // Slide 8: Multiple-Choice Quiz
+        s8Title: '多項選擇題測驗 (10 題)',
+        s8Sub: '請為每題選出正確答案，點選後將即時顯示批改結果及詳細解釋。',
+        s8ResetBtn: '重設測驗',
+        s8ScorePrefix: '得分：'
+      }
+    };
+
+    // Helper for italicized serif SVG vertex/variable labels
+    function svgLabel(x, y, text, color = '#0f172a', size = 14, italic = true) {
+      const styleAttr = italic ? 'font-style="italic"' : 'font-style="normal"';
+      return `<text x="${x}" y="${y}" font-family="Times New Roman, Georgia, serif" ${styleAttr} font-weight="700" font-size="${size}" fill="${color}">${text}</text>`;
+    }
+
+    // =========================================================================
+    // 2. 20 GRADED STEP-BY-STEP EXERCISES (Q1–Q20)
+    // =========================================================================
+    const gradedExercises = [
+      // Q1: straight lines ABD & CBE intersecting at B, △ABE ≅ △CBD, ∠AEB = 41°, ∠BCD = 75°, find ∠DBE
+      {
+        id: 1,
+        category: 'calc',
+        levelEn: 'Level 1 • Unknown Angle',
+        levelZh: '初階 • 求未知角',
+        promptEn: 'In the figure, $ABD$ and $CBE$ are straight lines and $\\triangle ABE \\cong \\triangle CBD$ ($\\angle AEB = 41^\\circ$, $\\angle BCD = 75^\\circ$). Find $\\angle DBE$.',
+        promptZh: '圖中 $ABD$ 和 $CBE$ 均為直線，且 $\\triangle ABE \\cong \\triangle CBD$（$\\angle AEB = 41^\\circ$、$\\angle BCD = 75^\\circ$）。求 $\\angle DBE$。',
+        svg: `
+          <svg viewBox="0 0 280 140" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="48" y1="24" x2="225" y2="116" stroke="#0f172a" stroke-width="2"/>
+            <line x1="65" y1="110" x2="245" y2="26" stroke="#0f172a" stroke-width="2"/>
+            <line x1="48" y1="24" x2="65" y2="110" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="245" y1="26" x2="225" y2="116" stroke="#2563eb" stroke-width="2.2"/>
+            <path d="M 52 44 A 20 20 0 0 0 66 34" fill="none" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 208 107 A 20 20 0 0 1 229 96" fill="none" stroke="#16a34a" stroke-width="2"/>
+            <path d="M 129 66 A 18 18 0 0 1 161 65" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="3,2"/>
+            ${svgLabel(34, 21, 'E', '#ef4444', 14, true)}
+            ${svgLabel(56, 54, '41°', '#ef4444', 11, false)}
+            ${svgLabel(56, 126, 'A', '#0f172a', 14, true)}
+            ${svgLabel(141, 90, 'B', '#2563eb', 14, true)}
+            ${svgLabel(223, 132, 'C', '#16a34a', 14, true)}
+            ${svgLabel(195, 93, '75°', '#16a34a', 11, false)}
+            ${svgLabel(248, 22, 'D', '#0f172a', 14, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'Since $\\triangle ABE \\cong \\triangle CBD$, $\\angle BAE = \\angle BCD = $',
+            afterEn: '$^\\circ$ ($\\text{corr. } \\angle\\text{s, } \\cong\\triangle\\text{s}$)',
+            beforeZh: '由於 $\\triangle ABE \\cong \\triangle CBD$，$\\angle BAE = \\angle BCD = $',
+            afterZh: '$^\\circ$（全等三角形的對應角）',
+            answers: ['75', '75°'],
+            displayAns: '75',
+            hintEn: 'In $\\triangle ABE \\cong \\triangle CBD$, vertex $A$ corresponds to vertex $C$, so $\\angle BAE = \\angle BCD = 75^\\circ$.',
+            hintZh: '在 $\\triangle ABE \\cong \\triangle CBD$ 中，頂點 $A$ 對應頂點 $C$，故 $\\angle BAE = \\angle BCD = 75^\\circ$。'
+          },
+          {
+            beforeEn: 'In $\\triangle ABE$, $\\angle ABE = 180^\\circ - 75^\\circ - 41^\\circ = $',
+            afterEn: '$^\\circ$ ($\\angle\\text{ sum of } \\triangle$)',
+            beforeZh: '在 $\\triangle ABE$ 中，$\\angle ABE = 180^\\circ - 75^\\circ - 41^\\circ = $',
+            afterZh: '$^\\circ$（三角形內角和）',
+            answers: ['64', '64°'],
+            displayAns: '64',
+            hintEn: 'Use angle sum of $\\triangle ABE$: $180^\\circ - 75^\\circ - 41^\\circ = 64^\\circ$.',
+            hintZh: '利用 $\\triangle ABE$ 內角和：$180^\\circ - 75^\\circ - 41^\\circ = 64^\\circ$。'
+          },
+          {
+            beforeEn: 'Since $ABD$ is a straight line, $\\angle DBE = 180^\\circ - 64^\\circ = $',
+            afterEn: '$^\\circ$ ($\\text{adj. } \\angle\\text{s on st. line}$)',
+            beforeZh: '由於 $ABD$ 為直線，$\\angle DBE = 180^\\circ - 64^\\circ = $',
+            afterZh: '$^\\circ$（直線上的鄰角）',
+            answers: ['116', '116°'],
+            displayAns: '116',
+            hintEn: '$\\angle ABE$ and $\\angle DBE$ are adjacent angles on straight line $ABD$, so $\\angle DBE = 180^\\circ - 64^\\circ = 116^\\circ$.',
+            hintZh: '$\\angle ABE$ 與 $\\angle DBE$ 為直線 $ABD$ 上的鄰角，故 $\\angle DBE = 180^\\circ - 64^\\circ = 116^\\circ$。'
+          }
+        ]
+      },
+
+      // Q2
+      {
+        id: 2,
+        category: 'calc',
+        levelEn: 'Level 1 • Unknown Angles',
+        levelZh: '初階 • 求未知角',
+        promptEn: 'In the figure, $AEC$ and $DEB$ are straight lines and $\\triangle ABC \\cong \\triangle DCB$ ($\\angle BAC = 100^\\circ$, $\\angle ACB = 30^\\circ$). Find (a) $\\angle CBD$ and (b) $\\angle ABE$.',
+        promptZh: '圖中 $AEC$ 和 $DEB$ 均為直線，且 $\\triangle ABC \\cong \\triangle DCB$（$\\angle BAC = 100^\\circ$、$\\angle ACB = 30^\\circ$）。求 (a) $\\angle CBD$ 及 (b) $\\angle ABE$。',
+        svg: `
+          <svg viewBox="0 0 280 130" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="25" y1="108" x2="255" y2="108" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="25" y1="108" x2="95" y2="26" stroke="#0f172a" stroke-width="2"/>
+            <line x1="95" y1="26" x2="255" y2="108" stroke="#2563eb" stroke-width="2"/>
+            <line x1="255" y1="108" x2="185" y2="26" stroke="#0f172a" stroke-width="2"/>
+            <line x1="185" y1="26" x2="25" y2="108" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(90, 20, 'A', '#ef4444', 13, true)}
+            ${svgLabel(86, 45, '100°', '#ef4444', 10, false)}
+            ${svgLabel(183, 20, 'D', '#ef4444', 13, true)}
+            ${svgLabel(136, 55, 'E', '#0f172a', 13, true)}
+            ${svgLabel(14, 114, 'B', '#2563eb', 13, true)}
+            ${svgLabel(259, 114, 'C', '#2563eb', 13, true)}
+            ${svgLabel(206, 103, '30°', '#16a34a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) Since $\\triangle ABC \\cong \\triangle DCB$, $\\angle CBD = \\angle BCA = $',
+            afterEn: '$^\\circ$ ($\\text{corr. } \\angle\\text{s, } \\cong\\triangle\\text{s}$)',
+            beforeZh: '(a) 由於 $\\triangle ABC \\cong \\triangle DCB$，$\\angle CBD = \\angle BCA = $',
+            afterZh: '$^\\circ$（全等三角形的對應角）',
+            answers: ['30', '30°'],
+            displayAns: '30',
+            hintEn: 'In $\\triangle ABC \\cong \\triangle DCB$, $\\angle CBD$ corresponds to $\\angle BCA = 30^\\circ$.',
+            hintZh: '在 $\\triangle ABC \\cong \\triangle DCB$ 中，$\\angle CBD$ 對應 $\\angle BCA = 30^\\circ$。'
+          },
+          {
+            beforeEn: '(b) In $\\triangle ABC$, $\\angle ABC = 180^\\circ - 100^\\circ - 30^\\circ = $',
+            afterEn: '$^\\circ$, so $\\angle ABE = 50^\\circ - 30^\\circ = 20^\\circ$.',
+            beforeZh: '(b) 在 $\\triangle ABC$ 中，$\\angle ABC = 180^\\circ - 100^\\circ - 30^\\circ = $',
+            afterZh: '$^\\circ$，故 $\\angle ABE = 50^\\circ - 30^\\circ = 20^\\circ$。',
+            answers: ['50', '50°'],
+            displayAns: '50',
+            hintEn: '$180^\\circ - 100^\\circ - 30^\\circ = 50^\\circ$.',
+            hintZh: '$180^\\circ - 100^\\circ - 30^\\circ = 50^\\circ$。'
+          }
+        ]
+      },
+
+      // Q3
+      {
+        id: 3,
+        category: 'calc',
+        levelEn: 'Level 1 • Unknown Side & Angle',
+        levelZh: '初階 • 求未知邊與角',
+        promptEn: 'In the figure, $ABC$ and $CDE$ are straight lines and $\\triangle ADC \\cong \\triangle EBC$ ($AC = 5\\text{ cm}$, $ED = 2\\text{ cm}$, $\\angle DAC = 31^\\circ$, $\\angle ACD = 90^\\circ$). Find $x$ ($DC$) and $y$ ($\\angle EBC$).',
+        promptZh: '圖中 $ABC$ 和 $CDE$ 均為直線，且 $\\triangle ADC \\cong \\triangle EBC$（$AC = 5\\text{ cm}$、$ED = 2\\text{ cm}$、$\\angle DAC = 31^\\circ$、$\\angle ACD = 90^\\circ$）。求 $x$ 和 $y$。',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="40" y1="115" x2="205" y2="115" stroke="#0f172a" stroke-width="2"/>
+            <line x1="205" y1="115" x2="205" y2="18" stroke="#0f172a" stroke-width="2"/>
+            <line x1="205" y1="18" x2="105" y2="115" stroke="#2563eb" stroke-width="2"/>
+            <line x1="40" y1="115" x2="205" y2="52" stroke="#16a34a" stroke-width="2"/>
+            <polyline points="193,115 193,103 205,103" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(209, 18, 'A', '#ef4444', 13, true)}
+            ${svgLabel(180, 38, '31°', '#ef4444', 10, false)}
+            ${svgLabel(209, 55, 'B', '#2563eb', 13, true)}
+            ${svgLabel(191, 69, 'y', '#2563eb', 12, true)}
+            ${svgLabel(209, 122, 'C', '#16a34a', 13, true)}
+            ${svgLabel(100, 129, 'D', '#0f172a', 13, true)}
+            ${svgLabel(26, 120, 'E', '#ef4444', 13, true)}
+            ${svgLabel(58, 128, '2 cm', '#0f172a', 10, false)}
+            ${svgLabel(142, 128, 'x cm', '#0f172a', 11, true)}
+            ${svgLabel(218, 75, '5 cm', '#0f172a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'Since $\\triangle ADC \\cong \\triangle EBC$, $EC = AC = 5\\text{ cm}$, so $x = 5 - 2 = $',
+            afterEn: '',
+            beforeZh: '由於 $\\triangle ADC \\cong \\triangle EBC$，$EC = AC = 5\\text{ cm}$，故 $x = 5 - 2 = $',
+            afterZh: '',
+            answers: ['3', '3cm', '3 cm'],
+            displayAns: '3',
+            hintEn: '$EC = ED + DC \\Rightarrow 5 = 2 + x$, so $x = 3$.',
+            hintZh: '$EC = ED + DC \\Rightarrow 5 = 2 + x$，故 $x = 3$。'
+          },
+          {
+            beforeEn: 'In $\\triangle ADC$, $\\angle ADC = 180^\\circ - 90^\\circ - 31^\\circ = 59^\\circ$, so $y = \\angle EBC = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '在 $\\triangle ADC$ 中，$\\angle ADC = 180^\\circ - 90^\\circ - 31^\\circ = 59^\\circ$，故 $y = \\angle EBC = $',
+            afterZh: '$^\\circ$',
+            answers: ['59', '59°'],
+            displayAns: '59',
+            hintEn: '$y = \\angle EBC$ corresponds to $\\angle ADC = 59^\\circ$.',
+            hintZh: '$y = \\angle EBC$ 對應 $\\angle ADC = 59^\\circ$。'
+          }
+        ]
+      },
+
+      // Q4
+      {
+        id: 4,
+        category: 'calc',
+        levelEn: 'Level 1 • Overlapping Triangles',
+        levelZh: '初階 • 重疊三角形求未知量',
+        promptEn: 'In the figure, $PTQ$ is a straight line and $\\triangle PQR \\cong \\triangle SPT$ ($PS = 7\\text{ cm}$, $QR = 4\\text{ cm}$, $\\angle QPR = 30^\\circ$, $\\angle RPS = 40^\\circ$). Find (a) $\\angle PTS$ and (b) $TQ$.',
+        promptZh: '圖中 $PTQ$ 為直線，且 $\\triangle PQR \\cong \\triangle SPT$（$PS = 7\\text{ cm}$、$QR = 4\\text{ cm}$、$\\angle QPR = 30^\\circ$、$\\angle RPS = 40^\\circ$）。求 (a) $\\angle PTS$ 及 (b) $TQ$。',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-xs h-32 mx-auto">
+            <polygon points="105,18 55,122 135,122" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="105,18 215,95 82,66" fill="rgba(22,163,74,0.07)" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(101, 13, 'P', '#ef4444', 13, true)}
+            ${svgLabel(41, 128, 'Q', '#2563eb', 13, true)}
+            ${svgLabel(139, 128, 'R', '#16a34a', 13, true)}
+            ${svgLabel(219, 100, 'S', '#2563eb', 13, true)}
+            ${svgLabel(67, 68, 'T', '#16a34a', 13, true)}
+            ${svgLabel(86, 134, '4 cm', '#0f172a', 10, false)}
+            ${svgLabel(162, 50, '7 cm', '#0f172a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) Since $\\triangle PQR \\cong \\triangle SPT$, $\\angle PST = \\angle QPR = 30^\\circ$. In $\\triangle SPT$, $\\angle PTS = 180^\\circ - (30^\\circ + 40^\\circ) - 30^\\circ = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '(a) 由於 $\\triangle PQR \\cong \\triangle SPT$，$\\angle PST = \\angle QPR = 30^\\circ$。在 $\\triangle SPT$ 中，$\\angle PTS = 180^\\circ - 70^\\circ - 30^\\circ = $',
+            afterZh: '$^\\circ$',
+            answers: ['80', '80°'],
+            displayAns: '80',
+            hintEn: '$\\angle TPS = 30^\\circ + 40^\\circ = 70^\\circ$ and $\\angle PST = 30^\\circ$, so $\\angle PTS = 180^\\circ - 70^\\circ - 30^\\circ = 80^\\circ$.',
+            hintZh: '$\\angle TPS = 30^\\circ + 40^\\circ = 70^\\circ$ 且 $\\angle PST = 30^\\circ$，故 $\\angle PTS = 180^\\circ - 70^\\circ - 30^\\circ = 80^\\circ$。'
+          },
+          {
+            beforeEn: '(b) $PQ = SP = 7\\text{ cm}$ and $PT = QR = 4\\text{ cm}$, so $TQ = 7 - 4 = $',
+            afterEn: '$\\text{ cm}$',
+            beforeZh: '(b) $PQ = SP = 7\\text{ cm}$ 且 $PT = QR = 4\\text{ cm}$，故 $TQ = 7 - 4 = $',
+            afterZh: '$\\text{ cm}$',
+            answers: ['3', '3cm', '3 cm'],
+            displayAns: '3',
+            hintEn: '$TQ = PQ - PT = 7\\text{ cm} - 4\\text{ cm} = 3\\text{ cm}$.',
+            hintZh: '$TQ = PQ - PT = 7\\text{ cm} - 4\\text{ cm} = 3\\text{ cm}$。'
+          }
+        ]
+      },
+
+      // Q5
+      {
+        id: 5,
+        category: 'calc',
+        levelEn: 'Level 1 • Congruent Hexagons',
+        levelZh: '初階 • 全等六邊形',
+        promptEn: 'In the figure, the two hexagons are congruent ($ABCDEF \\cong PQRSTU$, $AB = 4\\text{ cm}$, $EF = 6\\text{ cm}$, $\\angle B = 120^\\circ$). Find $PQ$ and $\\angle Q$.',
+        promptZh: '圖中兩個六邊形全等（$ABCDEF \\cong PQRSTU$，$AB = 4\\text{ cm}$、$EF = 6\\text{ cm}$、$\\angle B = 120^\\circ$）。求 $PQ$ 和 $\\angle Q$。',
+        svg: `
+          <svg viewBox="0 0 280 125" class="w-full max-w-xs h-30 mx-auto">
+            <polygon points="35,32 78,20 118,38 112,95 55,105 22,68" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            ${svgLabel(23, 29, 'A', '#ef4444', 12, true)}
+            ${svgLabel(10, 72, 'B', '#2563eb', 12, true)}
+            ${svgLabel(33, 72, '120°', '#2563eb', 9, false)}
+            ${svgLabel(48, 118, 'C', '#16a34a', 12, true)}
+            ${svgLabel(115, 102, 'D', '#0f172a', 12, true)}
+            ${svgLabel(122, 40, 'E', '#0f172a', 12, true)}
+            ${svgLabel(76, 15, 'F', '#0f172a', 12, true)}
+            ${svgLabel(2, 50, '4cm', '#0f172a', 9, false)}
+            ${svgLabel(118, 72, '6.5cm', '#0f172a', 9, false)}
+
+            <polygon points="165,24 218,20 252,65 224,105 182,105 162,72" fill="rgba(22,163,74,0.06)" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(153, 23, 'P', '#ef4444', 12, true)}
+            ${svgLabel(150, 75, 'Q', '#2563eb', 12, true)}
+            ${svgLabel(176, 118, 'R', '#16a34a', 12, true)}
+            ${svgLabel(225, 118, 'S', '#0f172a', 12, true)}
+            ${svgLabel(255, 68, 'T', '#0f172a', 12, true)}
+            ${svgLabel(218, 15, 'U', '#0f172a', 12, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '$PQ = AB = $',
+            afterEn: '$\\text{ cm}$, and $TU = EF = 6\\text{ cm}$.',
+            beforeZh: '$PQ = AB = $',
+            afterZh: '$\\text{ cm}$，且 $TU = EF = 6\\text{ cm}$。',
+            answers: ['4', '4cm', '4 cm'],
+            displayAns: '4',
+            hintEn: 'Corresponding side $PQ = AB = 4\\text{ cm}$.',
+            hintZh: '對應邊 $PQ = AB = 4\\text{ cm}$。'
+          },
+          {
+            beforeEn: 'Corresponding angle $\\angle Q = \\angle B = $',
+            afterEn: '$^\\circ$ ($\\text{corr. } \\angle\\text{s, } \\cong\\text{ polygons}$)',
+            beforeZh: '對應角 $\\angle Q = \\angle B = $',
+            afterZh: '$^\\circ$（全等多邊形的對應角）',
+            answers: ['120', '120°'],
+            displayAns: '120',
+            hintEn: '$\\angle Q$ corresponds directly to $\\angle B = 120^\\circ$.',
+            hintZh: '$\\angle Q$ 直接對應 $\\angle B = 120^\\circ$。'
+          }
+        ]
+      },
+
+      // Q6
+      {
+        id: 6,
+        category: 'calc',
+        levelEn: 'Level 1 • Congruent Quadrilaterals',
+        levelZh: '初階 • 全等四邊形',
+        promptEn: 'In the figure, $ABCD$ and $PQRS$ are two quadrilaterals such that $ABCD \\cong PSRQ$ ($\\angle B = 80^\\circ$, $\\angle C = 79^\\circ$, $\\angle P = 91^\\circ$, $\\angle S = 80^\\circ$). Find $\\angle D$.',
+        promptZh: '圖中四邊形 $ABCD$ 與 $PQRS$ 滿足 $ABCD \\cong PSRQ$（$\\angle B = 80^\\circ$、$\\angle C = 79^\\circ$、$\\angle P = 91^\\circ$、$\\angle S = 80^\\circ$）。求 $\\angle D$。',
+        svg: `
+          <svg viewBox="0 0 280 130" class="w-full max-w-xs h-30 mx-auto">
+            <polygon points="62,20 28,78 105,108 122,48" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            ${svgLabel(58, 15, 'A', '#ef4444', 12, true)}
+            ${svgLabel(15, 82, 'B', '#2563eb', 12, true)}
+            ${svgLabel(38, 78, '80°', '#2563eb', 10, false)}
+            ${svgLabel(104, 122, 'C', '#16a34a', 12, true)}
+            ${svgLabel(92, 98, '79°', '#16a34a', 10, false)}
+            ${svgLabel(126, 48, 'D', '#d97706', 12, true)}
+
+            <polygon points="215,20 155,48 168,108 248,82" fill="rgba(22,163,74,0.06)" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(214, 15, 'P', '#ef4444', 12, true)}
+            ${svgLabel(202, 38, '91°', '#ef4444', 10, false)}
+            ${svgLabel(142, 50, 'Q', '#d97706', 12, true)}
+            ${svgLabel(162, 122, 'R', '#16a34a', 12, true)}
+            ${svgLabel(252, 85, 'S', '#2563eb', 12, true)}
+            ${svgLabel(224, 80, '80°', '#2563eb', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'Since $ABCD \\cong PSRQ$, $\\angle A = \\angle P = $',
+            afterEn: '$^\\circ$ ($\\text{corr. } \\angle\\text{s, } \\cong\\text{ polygons}$)',
+            beforeZh: '由於 $ABCD \\cong PSRQ$，$\\angle A = \\angle P = $',
+            afterZh: '$^\\circ$（全等多邊形的對應角）',
+            answers: ['91', '91°'],
+            displayAns: '91',
+            hintEn: 'The first letters of $ABCD \\cong PSRQ$ are $A$ and $P$, so $\\angle A = \\angle P = 91^\\circ$.',
+            hintZh: '$ABCD \\cong PSRQ$ 的第一個字母為 $A$ 與 $P$，故 $\\angle A = \\angle P = 91^\\circ$。'
+          },
+          {
+            beforeEn: 'By angle sum of quadrilateral $ABCD$, $\\angle D = 360^\\circ - 91^\\circ - 80^\\circ - 79^\\circ = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '利用四邊形內角和，$\\angle D = 360^\\circ - 91^\\circ - 80^\\circ - 79^\\circ = $',
+            afterZh: '$^\\circ$',
+            answers: ['110', '110°'],
+            displayAns: '110',
+            hintEn: 'Sum of interior angles of a quadrilateral is $360^\\circ$. Subtract $91^\\circ, 80^\\circ, 79^\\circ$.',
+            hintZh: '四邊形內角和為 $360^\\circ$，減去 $91^\\circ、80^\\circ$ 及 $79^\\circ$ 即可。'
+          }
+        ]
+      },
+
+      // Q7 (4-option reason choices)
+      {
+        id: 7,
+        category: 'proof',
+        levelEn: 'Level 2 • Right-Angled Proof (AAS)',
+        levelZh: '進階 • 直角全等證明 (AAS)',
+        promptEn: 'In the figure, $\\angle BAD = \\angle DCB$ and $\\angle ABD = \\angle CDB = 90^\\circ$. Prove that $\\triangle ABD \\cong \\triangle CDB$.',
+        promptZh: '圖中 $\\angle BAD = \\angle DCB$ 且 $\\angle ABD = \\angle CDB = 90^\\circ$。證明 $\\triangle ABD \\cong \\triangle CDB$。',
+        svg: `
+          <svg viewBox="0 0 280 115" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="35,24 140,24 140,92" fill="rgba(37,99,235,0.07)" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="140,24 140,92 245,92" fill="rgba(22,163,74,0.07)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="140" y1="24" x2="140" y2="92" stroke="#16a34a" stroke-width="3"/>
+            <polyline points="128,24 128,36 140,36" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="140,80 152,80 152,92" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(21, 28, 'A', '#ef4444', 14, true)}
+            ${svgLabel(137, 17, 'B', '#2563eb', 14, true)}
+            ${svgLabel(249, 96, 'C', '#ef4444', 14, true)}
+            ${svgLabel(135, 108, 'D', '#2563eb', 14, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '$BD = DB$ (',
+            afterEn: ')',
+            beforeZh: '$BD = DB$（',
+            afterZh: '）',
+            reasonChoicesEn: ['common side', 'given', 'vert. opp. ∠s', 'corr. sides, ≅ △s'],
+            reasonChoicesZh: ['公共邊 (common side)', '已知 (given)', '對頂角 (vert. opp. ∠s)', '全等三角形的對應邊 (corr. sides, ≅ △s)'],
+            correctReasonIdx: 0,
+            hintEn: 'Side $BD$ is shared by both triangles ("common side" / 公共邊).',
+            hintZh: '邊 $BD$ 為兩個三角形所共用（「公共邊」 / common side）。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle ABD \\cong \\triangle CDB$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle ABD \\cong \\triangle CDB$（',
+            afterZh: '）',
+            reasonChoicesEn: ['AAS', 'SAS', 'RHS', 'SSS'],
+            reasonChoicesZh: ['AAS', 'SAS', 'RHS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two pairs of angles ($\\angle BAD = \\angle DCB$, $90^\\circ$) and a non-included shared side $BD$ are equal $\\rightarrow \\text{AAS}$.',
+            hintZh: '兩對對應角（$\\angle BAD = \\angle DCB$，$90^\\circ$）及一對非夾邊（公共邊 $BD$）相等，故為 $\\text{AAS}$。'
+          }
+        ]
+      },
+
+      // Q8
+      {
+        id: 8,
+        category: 'proof',
+        levelEn: 'Level 2 • Angle Sum + AAS',
+        levelZh: '進階 • 內角和與全等證明',
+        promptEn: 'Refer to the figure ($EF = LN = 6\\text{ cm}$, $\\angle E = 30^\\circ$, $\\angle D = \\angle M = 115^\\circ$, $\\angle N = 35^\\circ$). Prove that $\\triangle DEF \\cong \\triangle MLN$.',
+        promptZh: '參考附圖（$EF = LN = 6\\text{ cm}$、$\\angle E = 30^\\circ$、$\\angle D = \\angle M = 115^\\circ$、$\\angle N = 35^\\circ$）。證明 $\\triangle DEF \\cong \\triangle MLN$。',
+        svg: `
+          <svg viewBox="0 0 310 125" class="w-full max-w-xs h-32 mx-auto">
+            <polygon points="20,100 145,100 88,45" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <line x1="20" y1="100" x2="145" y2="100" stroke="#16a34a" stroke-width="3"/>
+            ${svgLabel(84, 38, 'D', '#ef4444', 13, true)}
+            ${svgLabel(76, 64, '115°', '#ef4444', 10, false)}
+            ${svgLabel(8, 105, 'E', '#2563eb', 13, true)}
+            ${svgLabel(36, 95, '30°', '#2563eb', 10, false)}
+            ${svgLabel(148, 105, 'F', '#16a34a', 13, true)}
+            ${svgLabel(72, 114, '6 cm', '#16a34a', 10, false)}
+
+            <polygon points="180,22 205,100 292,100" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <line x1="180" y1="22" x2="292" y2="100" stroke="#16a34a" stroke-width="3"/>
+            ${svgLabel(174, 17, 'L', '#2563eb', 13, true)}
+            ${svgLabel(190, 105, 'M', '#ef4444', 13, true)}
+            ${svgLabel(208, 92, '115°', '#ef4444', 10, false)}
+            ${svgLabel(295, 105, 'N', '#16a34a', 13, true)}
+            ${svgLabel(262, 95, '35°', '#16a34a', 10, false)}
+            ${svgLabel(242, 55, '6 cm', '#16a34a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'In $\\triangle DEF$, $\\angle DFE = 180^\\circ - 115^\\circ - 30^\\circ = $',
+            afterEn: '$^\\circ$ ($\\angle\\text{ sum of } \\triangle$)',
+            beforeZh: '在 $\\triangle DEF$ 中，$\\angle DFE = 180^\\circ - 115^\\circ - 30^\\circ = $',
+            afterZh: '$^\\circ$（三角形內角和）',
+            answers: ['35', '35°'],
+            displayAns: '35',
+            hintEn: '$180^\\circ - 115^\\circ - 30^\\circ = 35^\\circ$, which equals $\\angle LNM$.',
+            hintZh: '$180^\\circ - 115^\\circ - 30^\\circ = 35^\\circ$，剛好等於 $\\angle LNM$。'
+          },
+          {
+            beforeEn: 'Then $\\angle EDF = \\angle LMN = 115^\\circ$, $\\angle DFE = \\angle LNM = 35^\\circ$, and $EF = $',
+            afterEn: ' $= 6\\text{ cm}$.',
+            beforeZh: '於是 $\\angle EDF = \\angle LMN = 115^\\circ$、$\\angle DFE = \\angle LNM = 35^\\circ$，且 $EF = $',
+            afterZh: ' $= 6\\text{ cm}$。',
+            answers: ['ln', 'nl'],
+            displayAns: 'LN',
+            hintEn: 'Look at the $6\\text{ cm}$ side on $\\triangle MLN$.',
+            hintZh: '查看 $\\triangle MLN$ 中長度為 $6\\text{ cm}$ 的邊。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle DEF \\cong \\triangle MLN$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle DEF \\cong \\triangle MLN$（',
+            afterZh: '）',
+            reasonChoicesEn: ['AAS', 'ASA', 'SAS', 'SSS'],
+            reasonChoicesZh: ['AAS', 'ASA', 'SAS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two angles ($115^\\circ, 35^\\circ$) and non-included side ($6\\text{ cm}$) $\\rightarrow \\text{AAS}$.',
+            hintZh: '兩角（$115^\\circ, 35^\\circ$）及非夾邊（$6\\text{ cm}$）相等，故為 $\\text{AAS}$。'
+          }
+        ]
+      },
+
+      // Q9
+      {
+        id: 9,
+        category: 'proof',
+        levelEn: 'Level 2 • Right-Angled Triangles',
+        levelZh: '進階 • 直角三角形全等',
+        promptEn: 'Refer to the figure ($\\angle EFG = \\angle EHG = 90^\\circ$, $\\angle FEG = 37^\\circ$, $\\angle EGH = 53^\\circ$). Prove that $\\triangle EFG \\cong \\triangle EHG$.',
+        promptZh: '參考附圖（$\\angle EFG = \\angle EHG = 90^\\circ$、$\\angle FEG = 37^\\circ$、$\\angle EGH = 53^\\circ$）。證明 $\\triangle EFG \\cong \\triangle EHG$。',
+        svg: `
+          <svg viewBox="0 0 260 135" class="w-full max-w-xs h-32 mx-auto">
+            <polygon points="65,45 185,20 185,115 85,115" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="185" y1="20" x2="85" y2="115" stroke="#16a34a" stroke-width="3"/>
+            <polyline points="68,57 80,54 77,42" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="173,115 173,103 185,103" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(188, 20, 'E', '#ef4444', 14, true)}
+            ${svgLabel(144, 42, '37°', '#ef4444', 10, false)}
+            ${svgLabel(51, 45, 'F', '#2563eb', 14, true)}
+            ${svgLabel(72, 128, 'G', '#16a34a', 14, true)}
+            ${svgLabel(102, 110, '53°', '#16a34a', 10, false)}
+            ${svgLabel(189, 122, 'H', '#2563eb', 14, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'In $\\triangle EGH$, $\\angle HEG = 180^\\circ - 90^\\circ - 53^\\circ = $',
+            afterEn: '$^\\circ$ ($\\angle\\text{ sum of } \\triangle$)',
+            beforeZh: '在 $\\triangle EGH$ 中，$\\angle HEG = 180^\\circ - 90^\\circ - 53^\\circ = $',
+            afterZh: '$^\\circ$（三角形內角和）',
+            answers: ['37', '37°'],
+            displayAns: '37',
+            hintEn: '$180^\\circ - 90^\\circ - 53^\\circ = 37^\\circ$, which matches $\\angle FEG$.',
+            hintZh: '$180^\\circ - 90^\\circ - 53^\\circ = 37^\\circ$，與 $\\angle FEG$ 相等。'
+          },
+          {
+            beforeEn: 'With $\\angle EFG = \\angle EHG = 90^\\circ$, $\\angle FEG = \\angle HEG = 37^\\circ$, and common side ',
+            afterEn: ',',
+            beforeZh: '配合 $\\angle EFG = \\angle EHG = 90^\\circ$、$\\angle FEG = \\angle HEG = 37^\\circ$ 及公共邊 ',
+            afterZh: '，',
+            answers: ['eg', 'ge'],
+            displayAns: 'EG',
+            hintEn: 'The diagonal shared by both triangles is $EG$.',
+            hintZh: '兩個三角形共用的對角線為 $EG$。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle EFG \\cong \\triangle EHG$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle EFG \\cong \\triangle EHG$（',
+            afterZh: '）',
+            reasonChoicesEn: ['AAS', 'RHS', 'ASA', 'SAS'],
+            reasonChoicesZh: ['AAS', 'RHS', 'ASA', 'SAS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two pairs of angles ($90^\\circ, 37^\\circ$) and non-included side $EG \\rightarrow \\text{AAS}$.',
+            hintZh: '兩對對應角（$90^\\circ, 37^\\circ$）及非夾邊 $EG$ 相等，故為 $\\text{AAS}$。'
+          }
+        ]
+      },
+
+      // Q10
+      {
+        id: 10,
+        category: 'proof',
+        levelEn: 'Level 2 • Segment Addition + SAS',
+        levelZh: '進階 • 線段相加與 SAS',
+        promptEn: 'In the figure, $AEB$ and $BCD$ are straight lines with $AE = EB = BC = CD = 4\\text{ cm}$. Prove that $\\triangle ABC \\cong \\triangle DBE$.',
+        promptZh: '圖中 $AEB$ 和 $BCD$ 均為直線，且 $AE = EB = BC = CD = 4\\text{ cm}$。證明 $\\triangle ABC \\cong \\triangle DBE$。',
+        svg: `
+          <svg viewBox="0 0 280 140" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="75" y1="18" x2="95" y2="115" stroke="#ef4444" stroke-width="2.5"/>
+            <line x1="95" y1="115" x2="235" y2="115" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="75" y1="18" x2="165" y2="115" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="85" y1="66" x2="235" y2="115" stroke="#0f172a" stroke-width="1.8"/>
+            ${svgLabel(68, 14, 'A', '#ef4444', 13, true)}
+            ${svgLabel(58, 46, '4cm', '#0f172a', 10, false)}
+            ${svgLabel(70, 70, 'E', '#2563eb', 13, true)}
+            ${svgLabel(64, 96, '4cm', '#0f172a', 10, false)}
+            ${svgLabel(86, 130, 'B', '#16a34a', 13, true)}
+            ${svgLabel(122, 130, '4cm', '#0f172a', 10, false)}
+            ${svgLabel(162, 130, 'C', '#2563eb', 13, true)}
+            ${svgLabel(192, 130, '4cm', '#0f172a', 10, false)}
+            ${svgLabel(239, 120, 'D', '#ef4444', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '$AB = AE + EB = 4 + 4 = $',
+            afterEn: '$\\text{ cm}$, and $DB = DC + CB = 4 + 4 = 8\\text{ cm}$.',
+            beforeZh: '$AB = AE + EB = 4 + 4 = $',
+            afterZh: '$\\text{ cm}$，且 $DB = DC + CB = 4 + 4 = 8\\text{ cm}$。',
+            answers: ['8', '8cm', '8 cm'],
+            displayAns: '8',
+            hintEn: 'Add $AE$ ($4\\text{ cm}$) and $EB$ ($4\\text{ cm}$).',
+            hintZh: '將 $AE$ ($4\\text{ cm}$) 與 $EB$ ($4\\text{ cm}$) 相加。'
+          },
+          {
+            beforeEn: '$\\angle ABC = \\angle DBE$ (',
+            afterEn: '), and $BC = BE = 4\\text{ cm}$.',
+            beforeZh: '$\\angle ABC = \\angle DBE$（',
+            afterZh: '），且 $BC = BE = 4\\text{ cm}$。',
+            reasonChoicesEn: ['common angle', 'vert. opp. ∠s', 'adj. ∠s on st. line', 'corr. ∠s, ≅ △s'],
+            reasonChoicesZh: ['公共角 (common angle)', '對頂角 (vert. opp. ∠s)', '直線上的鄰角 (adj. ∠s on st. line)', '全等三角形的對應角 (corr. ∠s, ≅ △s)'],
+            correctReasonIdx: 0,
+            hintEn: '$\\angle ABC$ and $\\angle DBE$ are the exact same corner angle at vertex $B$ ("common angle" / 公共角).',
+            hintZh: '$\\angle ABC$ 與 $\\angle DBE$ 為頂點 $B$ 處的同一個角（「公共角」 / common angle）。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle ABC \\cong \\triangle DBE$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle ABC \\cong \\triangle DBE$（',
+            afterZh: '）',
+            reasonChoicesEn: ['SAS', 'SSS', 'ASA', 'AAS'],
+            reasonChoicesZh: ['SAS', 'SSS', 'ASA', 'AAS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two pairs of sides ($8\\text{ cm}, 4\\text{ cm}$) and their included angle $\\angle B \\rightarrow \\text{SAS}$.',
+            hintZh: '兩對對應邊（$8\\text{ cm}, 4\\text{ cm}$）及其夾角 $\\angle B$ 相等，故為 $\\text{SAS}$。'
+          }
+        ]
+      },
+
+      // Q11
+      {
+        id: 11,
+        category: 'proof',
+        levelEn: 'Level 2 • Overlapping Base + ASA',
+        levelZh: '進階 • 重疊底邊與 ASA',
+        promptEn: 'In the figure, $BCDE$ is a straight line, $\\angle ADB = \\angle FCE$, $\\angle ABD = \\angle FEC$, $BC = DE = 3\\text{ cm}$ and $CD = 5\\text{ cm}$. Prove that $\\triangle ABD \\cong \\triangle FEC$.',
+        promptZh: '圖中 $BCDE$ 為直線，$\\angle ADB = \\angle FCE$、$\\angle ABD = \\angle FEC$、$BC = DE = 3\\text{ cm}$ 且 $CD = 5\\text{ cm}$。證明 $\\triangle ABD \\cong \\triangle FEC$。',
+        svg: `
+          <svg viewBox="0 0 300 130" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="25" y1="102" x2="275" y2="102" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="25,102 115,22 195,102" fill="rgba(37,99,235,0.07)" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="105,102 185,22 275,102" fill="rgba(22,163,74,0.07)" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(111, 16, 'A', '#ef4444', 13, true)}
+            ${svgLabel(182, 16, 'F', '#ef4444', 13, true)}
+            ${svgLabel(14, 108, 'B', '#2563eb', 13, true)}
+            ${svgLabel(100, 116, 'C', '#16a34a', 13, true)}
+            ${svgLabel(192, 116, 'D', '#16a34a', 13, true)}
+            ${svgLabel(278, 108, 'E', '#2563eb', 13, true)}
+            ${svgLabel(54, 116, '3cm', '#0f172a', 10, false)}
+            ${svgLabel(142, 116, '5cm', '#0f172a', 10, false)}
+            ${svgLabel(228, 116, '3cm', '#0f172a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '$BD = BC + CD = 3 + 5 = $',
+            afterEn: '$\\text{ cm}$, and $EC = ED + DC = 3 + 5 = 8\\text{ cm}$.',
+            beforeZh: '$BD = BC + CD = 3 + 5 = $',
+            afterZh: '$\\text{ cm}$，且 $EC = ED + DC = 3 + 5 = 8\\text{ cm}$。',
+            answers: ['8', '8cm', '8 cm'],
+            displayAns: '8',
+            hintEn: 'Add $BC$ ($3\\text{ cm}$) and $CD$ ($5\\text{ cm}$).',
+            hintZh: '將 $BC$ ($3\\text{ cm}$) 與 $CD$ ($5\\text{ cm}$) 相加。'
+          },
+          {
+            beforeEn: 'In $\\triangle ABD$ and $\\triangle FEC$: $\\angle ABD = \\angle FEC$, $BD = EC = 8\\text{ cm}$, and $\\angle ADB = $',
+            afterEn: ' (given).',
+            beforeZh: '在 $\\triangle ABD$ 和 $\\triangle FEC$ 中：$\\angle ABD = \\angle FEC$、$BD = EC = 8\\text{ cm}$，且 $\\angle ADB = $',
+            afterZh: '（已知）。',
+            answers: ['∠fce', 'fce', '∠ecf', 'ecf'],
+            displayAns: '∠FCE',
+            hintEn: 'Check the given angle equality in the problem statement.',
+            hintZh: '查看題目中已知的相等角。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle ABD \\cong \\triangle FEC$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle ABD \\cong \\triangle FEC$（',
+            afterZh: '）',
+            reasonChoicesEn: ['ASA', 'AAS', 'SAS', 'SSS'],
+            reasonChoicesZh: ['ASA', 'AAS', 'SAS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Side $BD$ ($8\\text{ cm}$) lies directly between $\\angle ABD$ and $\\angle ADB \\rightarrow \\text{ASA}$.',
+            hintZh: '邊 $BD$ ($8\\text{ cm}$) 夾在 $\\angle ABD$ 與 $\\angle ADB$ 之間，故為 $\\text{ASA}$。'
+          }
+        ]
+      },
+
+      // Q12
+      {
+        id: 12,
+        category: 'proof',
+        levelEn: 'Level 2 • Kite Proof (SSS) & Angles',
+        levelZh: '進階 • 箏形證明 (SSS) 與求角',
+        promptEn: 'In the figure, $AB = BC$ and $AD = CD$. (a) Prove $\\triangle ABD \\cong \\triangle CBD$. (b) Find $a$ and $b$ ($\\angle ADB = 35^\\circ$, $\\angle BCD = 81^\\circ$).',
+        promptZh: '圖中 $AB = BC$ 且 $AD = CD$。(a) 證明 $\\triangle ABD \\cong \\triangle CBD$。(b) 求 $a$ 和 $b$（$\\angle ADB = 35^\\circ$、$\\angle BCD = 81^\\circ$）。',
+        svg: `
+          <svg viewBox="0 0 280 145" class="w-full max-w-xs h-36 mx-auto">
+            <polygon points="45,72 195,20 235,72 195,128" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="45" y1="72" x2="235" y2="72" stroke="#16a34a" stroke-width="2.5"/>
+            ${svgLabel(193, 15, 'A', '#ef4444', 13, true)}
+            ${svgLabel(240, 76, 'B', '#2563eb', 13, true)}
+            ${svgLabel(208, 67, 'b', '#2563eb', 12, true)}
+            ${svgLabel(193, 141, 'C', '#ef4444', 13, true)}
+            ${svgLabel(184, 114, '81°', '#ef4444', 10, false)}
+            ${svgLabel(30, 76, 'D', '#d97706', 13, true)}
+            ${svgLabel(72, 66, '35°', '#d97706', 10, false)}
+            ${svgLabel(75, 85, 'a', '#d97706', 12, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) $AB = CB$ (given), $AD = CD$ (given), $BD = BD$ (common side). $\\therefore \\triangle ABD \\cong \\triangle CBD$ (',
+            afterEn: ')',
+            beforeZh: '(a) $AB = CB$（已知），$AD = CD$（已知），$BD = BD$（公共邊）。$\\therefore \\triangle ABD \\cong \\triangle CBD$（',
+            afterZh: '）',
+            reasonChoicesEn: ['SSS', 'SAS', 'ASA', 'RHS'],
+            reasonChoicesZh: ['SSS', 'SAS', 'ASA', 'RHS'],
+            correctReasonIdx: 0,
+            hintEn: 'All three pairs of sides are equal $\\rightarrow \\text{SSS}$.',
+            hintZh: '三對對應邊分別相等，故為 $\\text{SSS}$。'
+          },
+          {
+            beforeEn: '(b) Since $\\triangle ABD \\cong \\triangle CBD$, $a = \\angle CDB = \\angle ADB = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '(b) 由於 $\\triangle ABD \\cong \\triangle CBD$，$a = \\angle CDB = \\angle ADB = $',
+            afterZh: '$^\\circ$',
+            answers: ['35', '35°'],
+            displayAns: '35',
+            hintEn: '$a$ corresponds to the $35^\\circ$ angle at $D$.',
+            hintZh: '$a$ 與頂點 $D$ 上方的 $35^\\circ$ 角為對應角。'
+          },
+          {
+            beforeEn: 'And $b = \\angle ABD = \\angle CBD = 180^\\circ - 81^\\circ - 35^\\circ = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '而 $b = \\angle ABD = \\angle CBD = 180^\\circ - 81^\\circ - 35^\\circ = $',
+            afterZh: '$^\\circ$',
+            answers: ['64', '64°'],
+            displayAns: '64',
+            hintEn: 'Use angle sum of $\\triangle CBD$: $180^\\circ - 81^\\circ - 35^\\circ$.',
+            hintZh: '利用 $\\triangle CBD$ 內角和：$180^\\circ - 81^\\circ - 35^\\circ$。'
+          }
+        ]
+      },
+
+      // Q13
+      {
+        id: 13,
+        category: 'proof',
+        levelEn: 'Level 2 • Crossed Triangles (SAS)',
+        levelZh: '進階 • 交叉三角形 (SAS)',
+        promptEn: 'In the figure, $PR = QS$, $\\angle PRQ = \\angle SQR = 23^\\circ$, and $\\angle QSR = 42^\\circ$. (a) Prove $\\triangle PQR \\cong \\triangle SRQ$. (b) Find $\\angle PQS$.',
+        promptZh: '圖中 $PR = QS$、$\\angle PRQ = \\angle SQR = 23^\\circ$ 及 $\\angle QSR = 42^\\circ$。(a) 證明 $\\triangle PQR \\cong \\triangle SRQ$。(b) 求 $\\angle PQS$。',
+        svg: `
+          <svg viewBox="0 0 290 125" class="w-full max-w-xs h-30 mx-auto">
+            <line x1="50" y1="100" x2="240" y2="100" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="50" y1="100" x2="30" y2="30" stroke="#0f172a" stroke-width="2"/>
+            <line x1="30" y1="30" x2="240" y2="100" stroke="#2563eb" stroke-width="2"/>
+            <line x1="240" y1="100" x2="260" y2="30" stroke="#0f172a" stroke-width="2"/>
+            <line x1="260" y1="30" x2="50" y2="100" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(22, 24, 'P', '#ef4444', 13, true)}
+            ${svgLabel(262, 24, 'S', '#ef4444', 13, true)}
+            ${svgLabel(234, 48, '42°', '#ef4444', 10, false)}
+            ${svgLabel(38, 114, 'Q', '#2563eb', 13, true)}
+            ${svgLabel(82, 96, '23°', '#2563eb', 10, false)}
+            ${svgLabel(242, 114, 'R', '#2563eb', 13, true)}
+            ${svgLabel(188, 96, '23°', '#2563eb', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) $PR = SQ$ (given), $\\angle PRQ = \\angle SQR = 23^\\circ$, $QR = RQ$ (common side). $\\therefore \\triangle PQR \\cong \\triangle SRQ$ (',
+            afterEn: ')',
+            beforeZh: '(a) $PR = SQ$（已知），$\\angle PRQ = \\angle SQR = 23^\\circ$，$QR = RQ$（公共邊）。$\\therefore \\triangle PQR \\cong \\triangle SRQ$（',
+            afterZh: '）',
+            reasonChoicesEn: ['SAS', 'ASA', 'AAS', 'SSS'],
+            reasonChoicesZh: ['SAS', 'ASA', 'AAS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: '$23^\\circ$ is the included angle between $PR$ and $QR$ (and between $SQ$ and $RQ$).',
+            hintZh: '$23^\\circ$ 夾在 $PR$ 與 $QR$ 之間（亦夾在 $SQ$ 與 $RQ$ 之間），故為 $\\text{SAS}$。'
+          },
+          {
+            beforeEn: '(b) In $\\triangle SRQ$, $\\angle PQR = \\angle SRQ = 180^\\circ - 42^\\circ - 23^\\circ = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '(b) 在 $\\triangle SRQ$ 中，$\\angle PQR = \\angle SRQ = 180^\\circ - 42^\\circ - 23^\\circ = $',
+            afterZh: '$^\\circ$',
+            answers: ['115', '115°'],
+            displayAns: '115',
+            hintEn: 'Find $\\angle SRQ$ using angle sum of $\\triangle SRQ$: $180^\\circ - 42^\\circ - 23^\\circ$.',
+            hintZh: '利用 $\\triangle SRQ$ 內角和求 $\\angle SRQ$：$180^\\circ - 42^\\circ - 23^\\circ$。'
+          },
+          {
+            beforeEn: 'Therefore, $\\angle PQS = \\angle PQR - \\angle SQR = 115^\\circ - 23^\\circ = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '因此，$\\angle PQS = \\angle PQR - \\angle SQR = 115^\\circ - 23^\\circ = $',
+            afterZh: '$^\\circ$',
+            answers: ['92', '92°'],
+            displayAns: '92',
+            hintEn: 'Subtract $\\angle SQR$ ($23^\\circ$) from $\\angle PQR$ ($115^\\circ$).',
+            hintZh: '將 $\\angle PQR$ ($115^\\circ$) 減去 $\\angle SQR$ ($23^\\circ$)。'
+          }
+        ]
+      },
+
+      // Q14
+      {
+        id: 14,
+        category: 'proof',
+        levelEn: 'Level 3 • Shared Vertex Angle (ASA)',
+        levelZh: '高階 • 共用頂角與 ASA',
+        promptEn: 'In the figure, $ABC$ and $AFE$ are straight lines, $AC = AE$ and $\\angle ACF = \\angle AEB$. (a) Prove $\\triangle AFC \\cong \\triangle ABE$. (b) Are $BC$ and $EF$ equal?',
+        promptZh: '圖中 $ABC$ 和 $AFE$ 均為直線，$AC = AE$ 且 $\\angle ACF = \\angle AEB$。(a) 證明 $\\triangle AFC \\cong \\triangle ABE$。(b) $BC$ 與 $EF$ 是否相等？',
+        svg: `
+          <svg viewBox="0 0 260 145" class="w-full max-w-xs h-36 mx-auto">
+            <line x1="130" y1="18" x2="55" y2="132" stroke="#2563eb" stroke-width="2"/>
+            <line x1="130" y1="18" x2="205" y2="132" stroke="#2563eb" stroke-width="2"/>
+            <line x1="55" y1="132" x2="188" y2="105" stroke="#16a34a" stroke-width="2"/>
+            <line x1="205" y1="132" x2="72" y2="105" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(126, 13, 'A', '#ef4444', 13, true)}
+            ${svgLabel(56, 106, 'B', '#0f172a', 13, true)}
+            ${svgLabel(41, 138, 'C', '#16a34a', 13, true)}
+            ${svgLabel(126, 132, 'D', '#0f172a', 13, true)}
+            ${svgLabel(208, 138, 'E', '#16a34a', 13, true)}
+            ${svgLabel(193, 106, 'F', '#0f172a', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) In $\\triangle AFC$ and $\\triangle ABE$: $\\angle CAF = \\angle EAB$ (',
+            afterEn: '), $AC = AE$ (given), $\\angle ACF = \\angle AEB$ (given).',
+            beforeZh: '(a) 在 $\\triangle AFC$ 和 $\\triangle ABE$ 中：$\\angle CAF = \\angle EAB$（',
+            afterZh: '），$AC = AE$（已知），$\\angle ACF = \\angle AEB$（已知）。',
+            reasonChoicesEn: ['common angle', 'vert. opp. ∠s', 'base ∠s, isos. △', 'corr. ∠s, ≅ △s'],
+            reasonChoicesZh: ['公共角 (common angle)', '對頂角 (vert. opp. ∠s)', '等腰三角形底角 (base ∠s, isos. △)', '全等三角形的對應角 (corr. ∠s, ≅ △s)'],
+            correctReasonIdx: 0,
+            hintEn: 'Both $\\triangle AFC$ and $\\triangle ABE$ share the top angle at vertex $A$ ("common angle" / 公共角).',
+            hintZh: '$\\triangle AFC$ 與 $\\triangle ABE$ 共用頂點 $A$ 的內角（「公共角」 / common angle）。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle AFC \\cong \\triangle ABE$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle AFC \\cong \\triangle ABE$（',
+            afterZh: '）',
+            reasonChoicesEn: ['ASA', 'SAS', 'SSS', 'RHS'],
+            reasonChoicesZh: ['ASA', 'SAS', 'SSS', 'RHS'],
+            correctReasonIdx: 0,
+            hintEn: 'Side $AC$ lies between $\\angle CAF$ and $\\angle ACF \\rightarrow \\text{ASA}$.',
+            hintZh: '邊 $AC$ 夾在 $\\angle CAF$ 與 $\\angle ACF$ 之間，故為 $\\text{ASA}$。'
+          },
+          {
+            beforeEn: '(b) Since $\\triangle AFC \\cong \\triangle ABE$, $AF = AB$. Subtracting from $AC = AE$ gives $BC = AC - AB = AE - AF = $',
+            afterEn: ' (Yes, equal).',
+            beforeZh: '(b) 由於 $\\triangle AFC \\cong \\triangle ABE$，$AF = AB$。由 $AC = AE$ 相減得 $BC = AC - AB = AE - AF = $',
+            afterZh: '（是，兩者相等）。',
+            answers: ['ef', 'fe'],
+            displayAns: 'EF',
+            hintEn: '$AE - AF$ leaves segment $EF$.',
+            hintZh: '$AE - AF$ 餘下的線段正是 $EF$。'
+          }
+        ]
+      },
+
+      // Q15
+      {
+        id: 15,
+        category: 'proof',
+        levelEn: 'Level 2 • Right-Angled Proof (RHS)',
+        levelZh: '進階 • 直角三角形證明 (RHS)',
+        promptEn: 'In the figure, $ABC$ and $BED$ are straight lines, $BE = BC$, $AE = DC$ and $\\angle ABE = 90^\\circ$. Prove that $\\triangle ABE \\cong \\triangle DBC$.',
+        promptZh: '圖中 $ABC$ 和 $BED$ 均為直線，$BE = BC$、$AE = DC$ 且 $\\angle ABE = 90^\\circ$。證明 $\\triangle ABE \\cong \\triangle DBC$。',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-xs h-36 mx-auto">
+            <line x1="40" y1="118" x2="215" y2="118" stroke="#0f172a" stroke-width="2"/>
+            <line x1="150" y1="118" x2="150" y2="18" stroke="#0f172a" stroke-width="2"/>
+            <line x1="40" y1="118" x2="150" y2="54" stroke="#ef4444" stroke-width="2.5"/>
+            <line x1="150" y1="18" x2="215" y2="118" stroke="#ef4444" stroke-width="2.5"/>
+            <polyline points="138,118 138,106 150,106" fill="none" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(26, 123, 'A', '#0f172a', 13, true)}
+            ${svgLabel(146, 133, 'B', '#2563eb', 13, true)}
+            ${svgLabel(219, 123, 'C', '#16a34a', 13, true)}
+            ${svgLabel(146, 13, 'D', '#0f172a', 13, true)}
+            ${svgLabel(135, 54, 'E', '#16a34a', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'Since $ABC$ is a straight line, $\\angle DBC = 180^\\circ - 90^\\circ = 90^\\circ$ (',
+            afterEn: ')',
+            beforeZh: '由於 $ABC$ 為直線，$\\angle DBC = 180^\\circ - 90^\\circ = 90^\\circ$（',
+            afterZh: '）',
+            reasonChoicesEn: ['adj. ∠s on st. line', 'vert. opp. ∠s', '∠ sum of △', 'corr. ∠s, ≅ △s'],
+            reasonChoicesZh: ['直線上的鄰角 (adj. ∠s on st. line)', '對頂角 (vert. opp. ∠s)', '三角形內角和 (∠ sum of △)', '全等三角形的對應角 (corr. ∠s, ≅ △s)'],
+            correctReasonIdx: 0,
+            hintEn: 'Adjacent angles on straight line $ABC$ add up to $180^\\circ$ ("adj. ∠s on st. line" / 直線上的鄰角).',
+            hintZh: '直線 $ABC$ 上的鄰角之和為 $180^\\circ$（「直線上的鄰角」 / adj. ∠s on st. line）。'
+          },
+          {
+            beforeEn: 'In $\\triangle ABE$ and $\\triangle DBC$: $\\angle ABE = \\angle DBC = 90^\\circ$, hypotenuse $AE = DC$, and $BE = BC$. $\\therefore \\triangle ABE \\cong \\triangle DBC$ (',
+            afterEn: ')',
+            beforeZh: '在 $\\triangle ABE$ 和 $\\triangle DBC$ 中：$\\angle ABE = \\angle DBC = 90^\\circ$，斜邊 $AE = DC$，且 $BE = BC$。$\\therefore \\triangle ABE \\cong \\triangle DBC$（',
+            afterZh: '）',
+            reasonChoicesEn: ['RHS', 'SAS', 'AAS', 'SSS'],
+            reasonChoicesZh: ['RHS', 'SAS', 'AAS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Right angle ($90^\\circ$), Hypotenuse ($AE = DC$), and one Side ($BE = BC$) $\\rightarrow \\text{RHS}$.',
+            hintZh: '直角 ($90^\\circ$)、斜邊 ($AE = DC$) 及一直角邊 ($BE = BC$) 相等，故為 $\\text{RHS}$。'
+          }
+        ]
+      },
+
+      // Q16
+      {
+        id: 16,
+        category: 'proof',
+        levelEn: 'Level 2 • Isosceles Triangle + SAS',
+        levelZh: '進階 • 等腰三角形與 SAS',
+        promptEn: 'In the figure, $QRST$ is a straight line, $PQ = PT$ and $QR = ST$. (a) Prove $\\angle PQT = \\angle PTQ$. (b) Prove $\\triangle PQR \\cong \\triangle PTS$.',
+        promptZh: '圖中 $QRST$ 為直線，$PQ = PT$ 且 $QR = ST$。(a) 證明 $\\angle PQT = \\angle PTQ$。(b) 證明 $\\triangle PQR \\cong \\triangle PTS$。',
+        svg: `
+          <svg viewBox="0 0 280 125" class="w-full max-w-xs h-32 mx-auto">
+            <polygon points="140,20 35,102 245,102" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="140" y1="20" x2="95" y2="102" stroke="#16a34a" stroke-width="2"/>
+            <line x1="140" y1="20" x2="185" y2="102" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(136, 14, 'P', '#ef4444', 13, true)}
+            ${svgLabel(22, 108, 'Q', '#2563eb', 13, true)}
+            ${svgLabel(90, 116, 'R', '#16a34a', 13, true)}
+            ${svgLabel(181, 116, 'S', '#16a34a', 13, true)}
+            ${svgLabel(249, 108, 'T', '#2563eb', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) Since $PQ = PT$, $\\angle PQT = \\angle PTQ$ (',
+            afterEn: ')',
+            beforeZh: '(a) 由於 $PQ = PT$，$\\angle PQT = \\angle PTQ$（',
+            afterZh: '）',
+            reasonChoicesEn: ['base ∠s, isos. △', 'sides opp. eq. ∠s', 'corr. ∠s, ≅ △s', '∠ sum of △'],
+            reasonChoicesZh: ['等腰三角形底角 (base ∠s, isos. △)', '等角對邊相等 (sides opp. eq. ∠s)', '全等三角形的對應角 (corr. ∠s, ≅ △s)', '三角形內角和 (∠ sum of △)'],
+            correctReasonIdx: 0,
+            hintEn: 'Base angles of an isosceles triangle ("base ∠s, isos. △" / 等腰三角形底角) are equal.',
+            hintZh: '等腰三角形的底角相等（「等腰三角形底角」 / base ∠s, isos. △）。'
+          },
+          {
+            beforeEn: '(b) In $\\triangle PQR$ and $\\triangle PTS$: $PQ = PT$, $\\angle PQR = \\angle PTS$, and $QR = ST$. $\\therefore \\triangle PQR \\cong \\triangle PTS$ (',
+            afterEn: ')',
+            beforeZh: '(b) 在 $\\triangle PQR$ 和 $\\triangle PTS$ 中：$PQ = PT$，$\\angle PQR = \\angle PTS$，且 $QR = ST$。$\\therefore \\triangle PQR \\cong \\triangle PTS$（',
+            afterZh: '）',
+            reasonChoicesEn: ['SAS', 'ASA', 'SSS', 'AAS'],
+            reasonChoicesZh: ['SAS', 'ASA', 'SSS', 'AAS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two pairs of sides ($PQ=PT, QR=ST$) and their included base angle $\\rightarrow \\text{SAS}$.',
+            hintZh: '兩對對應邊（$PQ=PT, QR=ST$）及其夾角（底角）相等，故為 $\\text{SAS}$。'
+          }
+        ]
+      },
+
+      // Q17
+      {
+        id: 17,
+        category: 'proof',
+        levelEn: 'Level 3 • Isosceles Base + AAS',
+        levelZh: '高階 • 等腰三角形與 AAS',
+        promptEn: 'In the figure, $AEC$ and $BED$ are straight lines, $BE = CE$ and $\\angle BAC = \\angle CDB$. Prove that $\\triangle ABC \\cong \\triangle DCB$.',
+        promptZh: '圖中 $AEC$ 和 $BED$ 均為直線，$BE = CE$ 且 $\\angle BAC = \\angle CDB$。證明 $\\triangle ABC \\cong \\triangle DCB$。',
+        svg: `
+          <svg viewBox="0 0 280 125" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="75" y1="22" x2="205" y2="22" stroke="#16a34a" stroke-width="2"/>
+            <line x1="75" y1="22" x2="35" y2="105" stroke="#0f172a" stroke-width="2"/>
+            <line x1="205" y1="22" x2="245" y2="105" stroke="#0f172a" stroke-width="2"/>
+            <line x1="35" y1="105" x2="205" y2="22" stroke="#2563eb" stroke-width="2"/>
+            <line x1="245" y1="105" x2="75" y2="22" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(68, 16, 'B', '#2563eb', 13, true)}
+            ${svgLabel(204, 16, 'C', '#2563eb', 13, true)}
+            ${svgLabel(136, 76, 'E', '#ef4444', 13, true)}
+            ${svgLabel(22, 112, 'A', '#16a34a', 13, true)}
+            ${svgLabel(249, 112, 'D', '#16a34a', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'In $\\triangle EBC$, since $BE = CE$, $\\angle ACB = \\angle DBC$ (',
+            afterEn: ')',
+            beforeZh: '在 $\\triangle EBC$ 中，由於 $BE = CE$，$\\angle ACB = \\angle DBC$（',
+            afterZh: '）',
+            reasonChoicesEn: ['base ∠s, isos. △', 'vert. opp. ∠s', 'alt. ∠s, BC // AD', 'corr. ∠s, ≅ △s'],
+            reasonChoicesZh: ['等腰三角形底角 (base ∠s, isos. △)', '對頂角 (vert. opp. ∠s)', '內錯角，BC // AD (alt. ∠s, BC // AD)', '全等三角形的對應角 (corr. ∠s, ≅ △s)'],
+            correctReasonIdx: 0,
+            hintEn: '$\\triangle EBC$ is an isosceles triangle ("base ∠s, isos. △" / 等腰三角形底角).',
+            hintZh: '$\\triangle EBC$ 為等腰三角形（「等腰三角形底角」 / base ∠s, isos. △）。'
+          },
+          {
+            beforeEn: 'In $\\triangle ABC$ and $\\triangle DCB$: $\\angle BAC = \\angle CDB$, $\\angle ACB = \\angle DBC$, and $BC = CB$ (common side). $\\therefore \\triangle ABC \\cong \\triangle DCB$ (',
+            afterEn: ')',
+            beforeZh: '在 $\\triangle ABC$ 和 $\\triangle DCB$ 中：$\\angle BAC = \\angle CDB$，$\\angle ACB = \\angle DBC$，且 $BC = CB$（公共邊）。$\\therefore \\triangle ABC \\cong \\triangle DCB$（',
+            afterZh: '）',
+            reasonChoicesEn: ['AAS', 'ASA', 'SAS', 'RHS'],
+            reasonChoicesZh: ['AAS', 'ASA', 'SAS', 'RHS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two angles ($\\angle A=\\angle D, \\angle ACB=\\angle DBC$) and non-included side $BC \\rightarrow \\text{AAS}$.',
+            hintZh: '兩對對應角（$\\angle A=\\angle D, \\angle ACB=\\angle DBC$）及非夾邊 $BC$ 相等，故為 $\\text{AAS}$。'
+          }
+        ]
+      },
+
+      // Q18
+      {
+        id: 18,
+        category: 'proof',
+        levelEn: 'Level 3 • Isosceles + SSS',
+        levelZh: '高階 • 等腰與全等三角形',
+        promptEn: 'In the figure, $AC = BC$ and $\\angle DAB = \\angle DBA$. Prove that $\\triangle ADC \\cong \\triangle BDC$.',
+        promptZh: '圖中 $AC = BC$ 且 $\\angle DAB = \\angle DBA$。證明 $\\triangle ADC \\cong \\triangle BDC$。',
+        svg: `
+          <svg viewBox="0 0 260 135" class="w-full max-w-xs h-32 mx-auto">
+            <polygon points="130,18 45,118 215,118" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="130" y1="18" x2="130" y2="85" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="45" y1="118" x2="130" y2="85" stroke="#2563eb" stroke-width="2"/>
+            <line x1="215" y1="118" x2="130" y2="85" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(126, 13, 'C', '#ef4444', 13, true)}
+            ${svgLabel(126, 101, 'D', '#16a34a', 13, true)}
+            ${svgLabel(31, 123, 'A', '#2563eb', 13, true)}
+            ${svgLabel(219, 123, 'B', '#2563eb', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: 'Since $\\angle DAB = \\angle DBA$, $DA = DB$ (',
+            afterEn: ')',
+            beforeZh: '由於 $\\angle DAB = \\angle DBA$，$DA = DB$（',
+            afterZh: '）',
+            reasonChoicesEn: ['sides opp. eq. ∠s', 'base ∠s, isos. △', 'corr. sides, ≅ △s', 'common side'],
+            reasonChoicesZh: ['等角對邊相等 (sides opp. eq. ∠s)', '等腰三角形底角 (base ∠s, isos. △)', '全等三角形的對應邊 (corr. sides, ≅ △s)', '公共邊 (common side)'],
+            correctReasonIdx: 0,
+            hintEn: 'Equal base angles in $\\triangle DAB$ imply equal opposite sides ("sides opp. eq. ∠s" / 等角對邊相等).',
+            hintZh: '$\\triangle DAB$ 中兩底角相等，故其對邊相等（「等角對邊相等」 / sides opp. eq. ∠s）。'
+          },
+          {
+            beforeEn: 'With $AC = BC$ (given), $DA = DB$, and $CD = CD$ (common side), $\\therefore \\triangle ADC \\cong \\triangle BDC$ (',
+            afterEn: ')',
+            beforeZh: '配合 $AC = BC$（已知）、$DA = DB$ 及 $CD = CD$（公共邊），$\\therefore \\triangle ADC \\cong \\triangle BDC$（',
+            afterZh: '）',
+            reasonChoicesEn: ['SSS', 'ASA', 'AAS', 'RHS'],
+            reasonChoicesZh: ['SSS', 'ASA', 'AAS', 'RHS'],
+            correctReasonIdx: 0,
+            hintEn: 'All 3 pairs of corresponding sides are equal $\\rightarrow \\text{SSS}$.',
+            hintZh: '三對對應邊分別相等，故為 $\\text{SSS}$。'
+          }
+        ]
+      },
+
+      // Q19
+      {
+        id: 19,
+        category: 'proof',
+        levelEn: 'Level 2 • Perpendicular Lines (AAS)',
+        levelZh: '進階 • 垂直線與 AAS',
+        promptEn: 'In the figure, $AC$ intersects $BD$ at $E$, $AB \\perp BD$, $CD \\perp BD$ and $AE = EC$. (a) Prove $\\triangle ABE \\cong \\triangle CDE$. (b) Is $E$ the mid-point of $BD$?',
+        promptZh: '圖中 $AC$ 與 $BD$ 相交於 $E$，$AB \\perp BD$、$CD \\perp BD$ 且 $AE = EC$。(a) 證明 $\\triangle ABE \\cong \\triangle CDE$。(b) $E$ 是否 $BD$ 的中點？',
+        svg: `
+          <svg viewBox="0 0 280 130" class="w-full max-w-xs h-32 mx-auto">
+            <line x1="30" y1="65" x2="250" y2="65" stroke="#0f172a" stroke-width="2"/>
+            <line x1="95" y1="112" x2="185" y2="18" stroke="#16a34a" stroke-width="2.2"/>
+            <line x1="30" y1="65" x2="95" y2="112" stroke="#2563eb" stroke-width="2"/>
+            <line x1="250" y1="65" x2="185" y2="18" stroke="#2563eb" stroke-width="2"/>
+            <polyline points="87,106 94,98 102,104" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+            <polyline points="178,25 186,32 193,24" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+            ${svgLabel(16, 70, 'A', '#2563eb', 13, true)}
+            ${svgLabel(90, 126, 'B', '#ef4444', 13, true)}
+            ${svgLabel(254, 70, 'C', '#2563eb', 13, true)}
+            ${svgLabel(182, 13, 'D', '#ef4444', 13, true)}
+            ${svgLabel(137, 80, 'E', '#16a34a', 13, true)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) $\\angle ABE = \\angle CDE = 90^\\circ$, and $\\angle AEB = \\angle CED$ (',
+            afterEn: '), with $AE = CE$.',
+            beforeZh: '(a) $\\angle ABE = \\angle CDE = 90^\\circ$，且 $\\angle AEB = \\angle CED$（',
+            afterZh: '），並有 $AE = CE$。',
+            reasonChoicesEn: ['vert. opp. ∠s', 'adj. ∠s on st. line', 'common angle', 'alt. ∠s, AB // CD'],
+            reasonChoicesZh: ['對頂角 (vert. opp. ∠s)', '直線上的鄰角 (adj. ∠s on st. line)', '公共角 (common angle)', '內錯角，AB // CD (alt. ∠s, AB // CD)'],
+            correctReasonIdx: 0,
+            hintEn: 'Intersecting lines $AC$ and $BD$ form equal vertically opposite angles at $E$ ("vert. opp. ∠s" / 對頂角).',
+            hintZh: '直線 $AC$ 與 $BD$ 相交於 $E$ 形成相等的對頂角（「對頂角」 / vert. opp. ∠s）。'
+          },
+          {
+            beforeEn: '$\\therefore \\triangle ABE \\cong \\triangle CDE$ (',
+            afterEn: ')',
+            beforeZh: '$\\therefore \\triangle ABE \\cong \\triangle CDE$（',
+            afterZh: '）',
+            reasonChoicesEn: ['AAS', 'RHS', 'SAS', 'SSS'],
+            reasonChoicesZh: ['AAS', 'RHS', 'SAS', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Two pairs of angles ($90^\\circ$ and vertically opposite angles) + non-included $AE = CE \\rightarrow \\text{AAS}$.',
+            hintZh: '兩對對應角（$90^\\circ$ 及對頂角）及非夾邊 $AE = CE$ 相等，故為 $\\text{AAS}$。'
+          },
+          {
+            beforeEn: '(b) $BE = DE$ (',
+            afterEn: '). Thus, $E$ is the mid-point of $BD$.',
+            beforeZh: '(b) $BE = DE$（',
+            afterZh: '）。因此，$E$ 是 $BD$ 的中點。',
+            reasonChoicesEn: ['corr. sides, ≅ △s', 'corr. ∠s, ≅ △s', 'common side', 'given'],
+            reasonChoicesZh: ['全等三角形的對應邊 (corr. sides, ≅ △s)', '全等三角形的對應角 (corr. ∠s, ≅ △s)', '公共邊 (common side)', '已知 (given)'],
+            correctReasonIdx: 0,
+            hintEn: 'Equal sides deduced after proving triangles congruent use "corr. sides, ≅ △s" (全等三角形的對應邊).',
+            hintZh: '由已證的全等三角形推導出對應邊相等，理由為「全等三角形的對應邊」(corr. sides, ≅ △s)。'
+          }
+        ]
+      },
+
+      // Q20
+      {
+        id: 20,
+        category: 'proof',
+        levelEn: 'Level 3 • Angle Bisector Proof (RHS)',
+        levelZh: '高階 • 角平分線證明 (RHS)',
+        promptEn: 'In the figure, $\\angle ABC = 90^\\circ$, $P$ is on $AC$ with $AP = AB$, $Q$ is on $BC$ with $\\angle APQ = 90^\\circ$, $\\angle PQC = 52^\\circ$ and $\\angle C = 38^\\circ$. (a) Prove $\\triangle ABQ \\cong \\triangle APQ$. (b) Find $\\angle BAQ$.',
+        promptZh: '圖中 $\\angle ABC = 90^\\circ$，$P$ 在 $AC$ 上使 $AP = AB$，$Q$ 在 $BC$ 上使 $\\angle APQ = 90^\\circ$，且 $\\angle PQC = 52^\\circ$、$\\angle C = 38^\\circ$。(a) 證明 $\\triangle ABQ \\cong \\triangle APQ$。(b) 求 $\\angle BAQ$。',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-xs h-36 mx-auto">
+            <polygon points="45,20 45,118 225,118" fill="rgba(37,99,235,0.05)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="45" y1="20" x2="115" y2="118" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="115" y1="118" x2="152" y2="78" stroke="#2563eb" stroke-width="2"/>
+            <polyline points="45,106 57,106 57,118" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+            <polyline points="144,87 135,79 143,70" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+            ${svgLabel(38, 15, 'A', '#ef4444', 13, true)}
+            ${svgLabel(31, 123, 'B', '#2563eb', 13, true)}
+            ${svgLabel(111, 132, 'Q', '#16a34a', 13, true)}
+            ${svgLabel(132, 113, '52°', '#16a34a', 10, false)}
+            ${svgLabel(156, 75, 'P', '#2563eb', 13, true)}
+            ${svgLabel(230, 123, 'C', '#0f172a', 13, true)}
+            ${svgLabel(195, 114, '38°', '#0f172a', 10, false)}
+          </svg>
+        `,
+        steps: [
+          {
+            beforeEn: '(a) In $\\triangle ABQ$ and $\\triangle APQ$: $\\angle ABQ = \\angle APQ = 90^\\circ$, hypotenuse $AQ = AQ$ (common side), and $AB = AP$. $\\therefore \\triangle ABQ \\cong \\triangle APQ$ (',
+            afterEn: ')',
+            beforeZh: '(a) 在 $\\triangle ABQ$ 和 $\\triangle APQ$ 中：$\\angle ABQ = \\angle APQ = 90^\\circ$，斜邊 $AQ = AQ$（公共邊），且 $AB = AP$。$\\therefore \\triangle ABQ \\cong \\triangle APQ$（',
+            afterZh: '）',
+            reasonChoicesEn: ['RHS', 'SAS', 'ASA', 'SSS'],
+            reasonChoicesZh: ['RHS', 'SAS', 'ASA', 'SSS'],
+            correctReasonIdx: 0,
+            hintEn: 'Right angles at $B$ and $P$, shared hypotenuse $AQ$, and $AB = AP \\rightarrow \\text{RHS}$.',
+            hintZh: '$B$ 與 $P$ 為直角，斜邊 $AQ$ 為公共邊，且 $AB = AP$，故為 $\\text{RHS}$。'
+          },
+          {
+            beforeEn: '(b) In $\\triangle ABC$, $\\angle BAC = 180^\\circ - 90^\\circ - 38^\\circ = $',
+            afterEn: '$^\\circ$ ($\\angle\\text{ sum of } \\triangle$)',
+            beforeZh: '(b) 在 $\\triangle ABC$ 中，$\\angle BAC = 180^\\circ - 90^\\circ - 38^\\circ = $',
+            afterZh: '$^\\circ$（三角形內角和）',
+            answers: ['52', '52°'],
+            displayAns: '52',
+            hintEn: '$180^\\circ - 90^\\circ - 38^\\circ = 52^\\circ$.',
+            hintZh: '$180^\\circ - 90^\\circ - 38^\\circ = 52^\\circ$。'
+          },
+          {
+            beforeEn: 'Since $\\triangle ABQ \\cong \\triangle APQ$, $\\angle BAQ = \\angle PAQ = 52^\\circ \\div 2 = $',
+            afterEn: '$^\\circ$',
+            beforeZh: '由於 $\\triangle ABQ \\cong \\triangle APQ$，$\\angle BAQ = \\angle PAQ = 52^\\circ \\div 2 = $',
+            afterZh: '$^\\circ$',
+            answers: ['26', '26°'],
+            displayAns: '26',
+            hintEn: '$AQ$ bisects $\\angle BAC$ ($52^\\circ$), so divide $52^\\circ$ by $2$.',
+            hintZh: '$AQ$ 平分 $\\angle BAC$ ($52^\\circ$)，將 $52^\\circ$ 除以 $2$ 即可。'
+          }
+        ]
+      }
+    ];
+
+    let gradedFilter = 'all';
+    let gradedState = gradedExercises.map(ex => ({
+      unlockedStep: 0,
+      inputs: Array(ex.steps.length).fill(''),
+      selectedOptionIdx: Array(ex.steps.length).fill(null),
+      statuses: Array(ex.steps.length).fill('pending'),
+      showHint: Array(ex.steps.length).fill(false)
+    }));
+
+    function normalizeInput(str) {
+      return (str || '')
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replace(/deg|degrees|degree/g, '')
+        .replace(/°/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function updateGradedCardInPlace(exIdx, focusStepIdx = null) {
+      const scrollEl = document.getElementById('gradedGridContainer');
+      const savedScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+
+      const completedCount = gradedState.filter(st => st.statuses.every(s => s === 'correct')).length;
+      const counterEl = document.getElementById('gradedCompletedBadge');
+      if (counterEl) {
+        const t = i18n[currentLang];
+        counterEl.textContent = `${t.gCompletedLabel} ${completedCount} / ${gradedExercises.length}`;
+      }
+
+      const cardHost = document.getElementById(`graded-card-${exIdx}`);
+      if (cardHost) {
+        cardHost.outerHTML = buildGradedCardHtml(gradedExercises[exIdx], exIdx);
+        const updatedCard = document.getElementById(`graded-card-${exIdx}`);
+        if (updatedCard) {
+          renderMathInElementSafe(updatedCard);
+        }
+      }
+
+      const restoredScrollEl = document.getElementById('gradedGridContainer');
+      if (restoredScrollEl) {
+        restoredScrollEl.scrollTop = savedScrollTop;
+      }
+
+      if (focusStepIdx !== null) {
+        const nextInput = document.getElementById(`graded-input-${exIdx}-${focusStepIdx}`);
+        if (nextInput && !nextInput.readOnly) {
+          nextInput.focus({ preventScroll: true });
+          const len = nextInput.value.length;
+          try { nextInput.setSelectionRange(len, len); } catch (e) {}
+        }
+      }
+    }
+
+    function selectGradedReasonOption(exIdx, stepIdx, optIdx) {
+      const ex = gradedExercises[exIdx];
+      const st = gradedState[exIdx];
+      const step = ex.steps[stepIdx];
+      if (st.statuses[stepIdx] === 'correct') return;
+
+      st.selectedOptionIdx[stepIdx] = optIdx;
+      let focusTarget = null;
+      if (optIdx === step.correctReasonIdx) {
+        st.statuses[stepIdx] = 'correct';
+        st.showHint[stepIdx] = false;
+        if (stepIdx + 1 < ex.steps.length) {
+          if (st.unlockedStep <= stepIdx) {
+            st.unlockedStep = stepIdx + 1;
+          }
+          focusTarget = stepIdx + 1;
+        }
+      } else {
+        st.statuses[stepIdx] = 'wrong';
+        st.showHint[stepIdx] = true;
+      }
+      updateGradedCardInPlace(exIdx, focusTarget);
+    }
+
+    function checkGradedStep(exIdx, stepIdx) {
+      const ex = gradedExercises[exIdx];
+      const st = gradedState[exIdx];
+      const step = ex.steps[stepIdx];
+
+      if (Array.isArray(step.reasonChoicesEn)) {
+        if (st.selectedOptionIdx[stepIdx] !== null) {
+          selectGradedReasonOption(exIdx, stepIdx, st.selectedOptionIdx[stepIdx]);
+        }
+        return;
+      }
+
+      const userNorm = normalizeInput(st.inputs[stepIdx]);
+      const validNorms = step.answers.map(a => normalizeInput(a));
+      let focusTarget = stepIdx;
+
+      if (userNorm !== '' && validNorms.includes(userNorm)) {
+        st.statuses[stepIdx] = 'correct';
+        st.showHint[stepIdx] = false;
+        if (stepIdx + 1 < ex.steps.length) {
+          if (st.unlockedStep <= stepIdx) {
+            st.unlockedStep = stepIdx + 1;
+          }
+          focusTarget = stepIdx + 1;
+        } else {
+          focusTarget = null;
+        }
+      } else {
+        st.statuses[stepIdx] = 'wrong';
+        st.showHint[stepIdx] = true;
+        focusTarget = stepIdx;
+      }
+      updateGradedCardInPlace(exIdx, focusTarget);
+    }
+
+    function toggleGradedHint(exIdx, stepIdx) {
+      gradedState[exIdx].showHint[stepIdx] = !gradedState[exIdx].showHint[stepIdx];
+      updateGradedCardInPlace(exIdx, stepIdx);
+    }
+
+    function revealGradedStep(exIdx, stepIdx) {
+      const ex = gradedExercises[exIdx];
+      const st = gradedState[exIdx];
+      const step = ex.steps[stepIdx];
+      if (Array.isArray(step.reasonChoicesEn)) {
+        st.selectedOptionIdx[stepIdx] = step.correctReasonIdx;
+      } else {
+        st.inputs[stepIdx] = step.displayAns;
+      }
+      st.statuses[stepIdx] = 'correct';
+      st.showHint[stepIdx] = false;
+      let focusTarget = null;
+      if (stepIdx + 1 < ex.steps.length) {
+        if (st.unlockedStep <= stepIdx) {
+          st.unlockedStep = stepIdx + 1;
+        }
+        focusTarget = stepIdx + 1;
+      }
+      updateGradedCardInPlace(exIdx, focusTarget);
+    }
+
+    function resetGradedExercise(exIdx) {
+      const len = gradedExercises[exIdx].steps.length;
+      gradedState[exIdx] = {
+        unlockedStep: 0,
+        inputs: Array(len).fill(''),
+        selectedOptionIdx: Array(len).fill(null),
+        statuses: Array(len).fill('pending'),
+        showHint: Array(len).fill(false)
+      };
+      updateGradedCardInPlace(exIdx, 0);
+    }
+
+    function setGradedFilter(filterVal) {
+      gradedFilter = filterVal;
+      renderSlide();
+    }
+
+    // =========================================================================
+    // 3. SLIDE 7 (10 FILL-IN-BLANK QUESTIONS) & SLIDE 8 (6 MC QUESTIONS)
+    // =========================================================================
+    const fillBlankQuestions = [
+      {
+        id: 1,
+        qEn: 'In the figure, $ABCD \\cong RSPQ$ ($AD = x\\text{ cm}$, $DC = 2\\text{ cm}$, $PQ = 2\\text{ cm}$, $QR = 3\\text{ cm}$). Find $x$: $x = $ ________.',
+        qZh: '圖中四邊形 $ABCD \\cong RSPQ$（$AD = x\\text{ cm}$、$DC = 2\\text{ cm}$、$PQ = 2\\text{ cm}$、$QR = 3\\text{ cm}$）。求 $x$：$x = $ ________。',
+        ansEn: ['3', '3cm', '3 cm'],
+        ansZh: ['3', '3cm', '3 cm'],
+        displayAnsEn: '3',
+        displayAnsZh: '3',
+        svg: `
+          <svg viewBox="0 0 280 120" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="35,18 98,26 108,96 24,96" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="35" y1="18" x2="24" y2="96" stroke="#ef4444" stroke-width="3"/>
+            ${svgLabel(23, 15, 'D', '#ef4444', 12, true)}
+            ${svgLabel(40, 34, '88°', '#0f172a', 9.5, false)}
+            ${svgLabel(101, 25, 'C', '#0f172a', 12, true)}
+            ${svgLabel(111, 102, 'B', '#0f172a', 12, true)}
+            ${svgLabel(84, 90, '83°', '#0f172a', 9.5, false)}
+            ${svgLabel(11, 102, 'A', '#2563eb', 12, true)}
+            ${svgLabel(33, 90, '80°', '#2563eb', 9.5, false)}
+            ${svgLabel(56, 16, '2 cm', '#0f172a', 9.5, false)}
+            ${svgLabel(2, 58, 'x cm', '#ef4444', 10, true)}
+
+            <polygon points="168,24 252,28 238,104 152,76" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="152" y1="76" x2="238" y2="104" stroke="#ef4444" stroke-width="3"/>
+            ${svgLabel(158, 18, 'P', '#0f172a', 12, true)}
+            ${svgLabel(255, 26, 'S', '#0f172a', 12, true)}
+            ${svgLabel(242, 110, 'R', '#2563eb', 12, true)}
+            ${svgLabel(223, 93, 'y', '#2563eb', 10, true)}
+            ${svgLabel(139, 80, 'Q', '#0f172a', 12, true)}
+            ${svgLabel(133, 50, '2 cm', '#0f172a', 9.5, false)}
+            ${svgLabel(180, 104, '3 cm', '#ef4444', 9.5, false)}
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        qEn: 'Referring to the same figure ($ABCD \\cong RSPQ$, where $\\angle A = 80^\\circ$, $\\angle B = 83^\\circ$, $\\angle D = 88^\\circ$), find $y$: $y = $ ________$^\\circ$.',
+        qZh: '承上題（$ABCD \\cong RSPQ$，其中 $\\angle A = 80^\\circ$、$\\angle B = 83^\\circ$、$\\angle D = 88^\\circ$），求 $y$：$y = $ ________$^\\circ$。',
+        ansEn: ['80', '80°'],
+        ansZh: ['80', '80°'],
+        displayAnsEn: '80',
+        displayAnsZh: '80',
+        svg: `
+          <svg viewBox="0 0 280 120" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="35,18 98,26 108,96 24,96" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="24" cy="96" r="4" fill="#2563eb"/>
+            ${svgLabel(23, 15, 'D', '#0f172a', 12, true)}
+            ${svgLabel(40, 34, '88°', '#0f172a', 9.5, false)}
+            ${svgLabel(101, 25, 'C', '#0f172a', 12, true)}
+            ${svgLabel(111, 102, 'B', '#0f172a', 12, true)}
+            ${svgLabel(84, 90, '83°', '#0f172a', 9.5, false)}
+            ${svgLabel(11, 102, 'A', '#2563eb', 12, true)}
+            ${svgLabel(33, 90, '80°', '#2563eb', 9.5, false)}
+
+            <polygon points="168,24 252,28 238,104 152,76" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="238" cy="104" r="4" fill="#2563eb"/>
+            ${svgLabel(158, 18, 'P', '#0f172a', 12, true)}
+            ${svgLabel(255, 26, 'S', '#0f172a', 12, true)}
+            ${svgLabel(242, 110, 'R', '#2563eb', 12, true)}
+            ${svgLabel(223, 93, 'y', '#2563eb', 10, true)}
+            ${svgLabel(139, 80, 'Q', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        qEn: 'In the figure, the two pentagons $ABCDE$ and $PQRST$ are congruent ($\\angle A = 130^\\circ, \\angle B = 120^\\circ, \\angle C = \\angle T = 110^\\circ, \\angle E = \\angle R = 70^\\circ$). Find $\\angle PQR$: $\\angle PQR = $ ________$^\\circ$.',
+        qZh: '圖中兩個五邊形 $ABCDE$ 與 $PQRST$ 全等（$\\angle A = 130^\\circ, \\angle B = 120^\\circ, \\angle C = \\angle T = 110^\\circ, \\angle E = \\angle R = 70^\\circ$）。求 $\\angle PQR$：$\\angle PQR = $ ________$^\\circ$。',
+        ansEn: ['120', '120°'],
+        ansZh: ['120', '120°'],
+        displayAnsEn: '120',
+        displayAnsZh: '120',
+        svg: `
+          <svg viewBox="0 0 290 125" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="62,18 115,44 98,100 42,100 22,52" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="22" cy="52" r="4" fill="#2563eb"/>
+            ${svgLabel(58, 13, 'A', '#0f172a', 12, true)}
+            ${svgLabel(52, 33, '130°', '#0f172a', 9, false)}
+            ${svgLabel(10, 55, 'B', '#2563eb', 12, true)}
+            ${svgLabel(29, 56, '120°', '#2563eb', 9, false)}
+            ${svgLabel(33, 113, 'C', '#0f172a', 12, true)}
+            ${svgLabel(45, 94, '110°', '#0f172a', 9, false)}
+            ${svgLabel(100, 113, 'D', '#0f172a', 12, true)}
+            ${svgLabel(77, 94, '110°', '#0f172a', 9, false)}
+            ${svgLabel(119, 45, 'E', '#0f172a', 12, true)}
+            ${svgLabel(95, 52, '70°', '#0f172a', 9, false)}
+            ${svgLabel(90, 25, '8cm', '#0f172a', 9, false)}
+            ${svgLabel(8, 84, '7cm', '#0f172a', 9, false)}
+            ${svgLabel(61, 113, '6cm', '#ef4444', 9, false)}
+
+            <polygon points="212,18 265,52 232,106 172,82 168,36" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="172" cy="82" r="4" fill="#2563eb"/>
+            ${svgLabel(155, 38, 'P', '#ef4444', 12, true)}
+            ${svgLabel(160, 92, 'Q', '#2563eb', 12, true)}
+            ${svgLabel(232, 118, 'R', '#0f172a', 12, true)}
+            ${svgLabel(222, 96, '70°', '#0f172a', 9, false)}
+            ${svgLabel(268, 55, 'S', '#0f172a', 12, true)}
+            ${svgLabel(208, 13, 'T', '#ef4444', 12, true)}
+            ${svgLabel(203, 34, '110°', '#0f172a', 9, false)}
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        qEn: 'Referring to the same congruent pentagons ($ABCDE \\cong TSRQP$, where $AE = 8\\text{ cm}$, $BC = 7\\text{ cm}$, $CD = 6\\text{ cm}$), find $PT$: $PT = $ ________ $\\text{cm}$.',
+        qZh: '承上題（兩個五邊形全等：$ABCDE \\cong TSRQP$，其中 $AE = 8\\text{ cm}$、$BC = 7\\text{ cm}$、$CD = 6\\text{ cm}$），求 $PT$：$PT = $ ________ $\\text{cm}$。',
+        ansEn: ['6', '6cm', '6 cm'],
+        ansZh: ['6', '6cm', '6 cm'],
+        displayAnsEn: '6',
+        displayAnsZh: '6',
+        svg: `
+          <svg viewBox="0 0 290 125" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="62,18 115,44 98,100 42,100 22,52" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="98" y1="100" x2="42" y2="100" stroke="#ef4444" stroke-width="3.5"/>
+            ${svgLabel(58, 13, 'A', '#0f172a', 12, true)}
+            ${svgLabel(10, 55, 'B', '#0f172a', 12, true)}
+            ${svgLabel(33, 113, 'C', '#ef4444', 12, true)}
+            ${svgLabel(100, 113, 'D', '#ef4444', 12, true)}
+            ${svgLabel(119, 45, 'E', '#0f172a', 12, true)}
+            ${svgLabel(90, 25, '8cm', '#0f172a', 9, false)}
+            ${svgLabel(8, 84, '7cm', '#0f172a', 9, false)}
+            ${svgLabel(61, 113, '6 cm', '#ef4444', 9.5, false)}
+
+            <polygon points="212,18 265,52 232,106 172,82 168,36" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="168" y1="36" x2="212" y2="18" stroke="#ef4444" stroke-width="3.5"/>
+            ${svgLabel(155, 38, 'P', '#ef4444', 12, true)}
+            ${svgLabel(160, 92, 'Q', '#0f172a', 12, true)}
+            ${svgLabel(232, 118, 'R', '#0f172a', 12, true)}
+            ${svgLabel(268, 55, 'S', '#0f172a', 12, true)}
+            ${svgLabel(208, 13, 'T', '#ef4444', 12, true)}
+            ${svgLabel(180, 22, '?', '#ef4444', 11, false)}
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        qEn: 'In the figure, $\\angle EDF = \\angle GDF$ and $\\angle DEF = \\angle DGF = 90^\\circ$. To prove $\\triangle DEF \\cong \\triangle DGF$, $DF = DF$ because it is a ________.',
+        qZh: '圖中 $\\angle EDF = \\angle GDF$ 且 $\\angle DEF = \\angle DGF = 90^\\circ$。為證明 $\\triangle DEF \\cong \\triangle DGF$，$DF = DF$ 的理由是 ________。',
+        ansEn: ['common side', 'common'],
+        ansZh: ['公共邊', 'common side'],
+        displayAnsEn: 'common side',
+        displayAnsZh: '公共邊 (common side)',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="130,18 65,68 130,108 195,68" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="130" y1="18" x2="130" y2="108" stroke="#16a34a" stroke-width="3"/>
+            <polyline points="74,61 82,69 74,76" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="186,61 178,69 186,76" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <path d="M 118 28 A 16 16 0 0 0 130 34" fill="none" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 130 34 A 16 16 0 0 0 142 28" fill="none" stroke="#ef4444" stroke-width="2"/>
+            ${svgLabel(125, 13, 'D', '#ef4444', 13, true)}
+            ${svgLabel(51, 72, 'E', '#2563eb', 13, true)}
+            ${svgLabel(126, 122, 'F', '#16a34a', 13, true)}
+            ${svgLabel(199, 72, 'G', '#2563eb', 13, true)}
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        qEn: 'Referring to the same figure ($\\angle EDF = \\angle GDF$, $\\angle DEF = \\angle DGF = 90^\\circ$, and $DF = DF$), $\\triangle DEF \\cong \\triangle DGF$ by ________.',
+        qZh: '承上題（$\\angle EDF = \\angle GDF$、$\\angle DEF = \\angle DGF = 90^\\circ$ 且 $DF = DF$），$\\triangle DEF \\cong \\triangle DGF$ 的全等理由是 ________。',
+        ansEn: ['aas'],
+        ansZh: ['aas'],
+        displayAnsEn: 'AAS',
+        displayAnsZh: 'AAS',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="130,18 65,68 130,108 195,68" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="130" y1="18" x2="130" y2="108" stroke="#16a34a" stroke-width="3"/>
+            <polyline points="74,61 82,69 74,76" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="186,61 178,69 186,76" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <path d="M 118 28 A 16 16 0 0 0 130 34" fill="none" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 130 34 A 16 16 0 0 0 142 28" fill="none" stroke="#ef4444" stroke-width="2"/>
+            ${svgLabel(125, 13, 'D', '#ef4444', 13, true)}
+            ${svgLabel(51, 72, 'E', '#2563eb', 13, true)}
+            ${svgLabel(126, 122, 'F', '#16a34a', 13, true)}
+            ${svgLabel(199, 72, 'G', '#2563eb', 13, true)}
+          </svg>
+        `
+      },
+      {
+        id: 7,
+        qEn: 'In the figure, $ABE$, $ADC$, $BFC$ and $DFE$ are straight lines, $AB = AD$ and $BE = DC$. Then $AE = AB + BE = AD + DC = $ ________.',
+        qZh: '圖中 $ABE$、$ADC$、$BFC$ 和 $DFE$ 均為直線，$AB = AD$ 且 $BE = DC$。則 $AE = AB + BE = AD + DC = $ ________。',
+        ansEn: ['ac', 'ca'],
+        ansZh: ['ac', 'ca'],
+        displayAnsEn: 'AC',
+        displayAnsZh: 'AC',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="130" y1="16" x2="62" y2="108" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="130" y1="16" x2="198" y2="108" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="82" y1="81" x2="198" y2="108" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="178" y1="81" x2="62" y2="108" stroke="#0f172a" stroke-width="1.8"/>
+            ${svgLabel(126, 12, 'A', '#ef4444', 13, true)}
+            ${svgLabel(68, 82, 'B', '#2563eb', 13, true)}
+            ${svgLabel(201, 114, 'C', '#16a34a', 13, true)}
+            ${svgLabel(182, 82, 'D', '#2563eb', 13, true)}
+            ${svgLabel(48, 114, 'E', '#16a34a', 13, true)}
+            ${svgLabel(126, 106, 'F', '#0f172a', 13, true)}
+          </svg>
+        `
+      },
+      {
+        id: 8,
+        qEn: 'Referring to the same figure ($AB = AD$, common angle $\\angle BAC = \\angle DAE$, and $AC = AE$), $\\triangle ABC \\cong \\triangle ADE$ by ________.',
+        qZh: '承上題（$AB = AD$、公共角 $\\angle BAC = \\angle DAE$ 及 $AC = AE$），$\\triangle ABC \\cong \\triangle ADE$ 的全等理由是 ________。',
+        ansEn: ['sas'],
+        ansZh: ['sas'],
+        displayAnsEn: 'SAS',
+        displayAnsZh: 'SAS',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="130" y1="16" x2="62" y2="108" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="130" y1="16" x2="198" y2="108" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="82" y1="81" x2="198" y2="108" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="178" y1="81" x2="62" y2="108" stroke="#0f172a" stroke-width="1.8"/>
+            <path d="M 121 29 A 16 16 0 0 0 139 29" fill="none" stroke="#ef4444" stroke-width="2"/>
+            ${svgLabel(126, 12, 'A', '#ef4444', 13, true)}
+            ${svgLabel(68, 82, 'B', '#2563eb', 13, true)}
+            ${svgLabel(201, 114, 'C', '#16a34a', 13, true)}
+            ${svgLabel(182, 82, 'D', '#2563eb', 13, true)}
+            ${svgLabel(48, 114, 'E', '#16a34a', 13, true)}
+            ${svgLabel(126, 106, 'F', '#0f172a', 13, true)}
+          </svg>
+        `
+      },
+      {
+        id: 9,
+        qEn: 'In the figure, $AE$ intersects $BD$ at $C$, $AB \\parallel DE$ and $AC = CE$. Since $\\angle BAC = \\angle DEC$, $AC = CE$ and $\\angle ACB = \\angle ECD$, $\\triangle ABC \\cong \\triangle EDC$ by ________.',
+        qZh: '圖中 $AE$ 與 $BD$ 相交於 $C$，$AB \\parallel DE$ 且 $AC = CE$。由於 $\\angle BAC = \\angle DEC$、$AC = CE$ 及 $\\angle ACB = \\angle ECD$，$\\triangle ABC \\cong \\triangle EDC$ 的理由是 ________。',
+        ansEn: ['asa'],
+        ansZh: ['asa'],
+        displayAnsEn: 'ASA',
+        displayAnsZh: 'ASA',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="78" y1="22" x2="182" y2="22" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="78" y1="104" x2="182" y2="104" stroke="#2563eb" stroke-width="2.2"/>
+            <line x1="78" y1="22" x2="182" y2="104" stroke="#16a34a" stroke-width="2.2"/>
+            <line x1="182" y1="22" x2="78" y2="104" stroke="#0f172a" stroke-width="2"/>
+            <polyline points="126,18 134,22 126,26" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="126,100 134,104 126,108" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(64, 25, 'A', '#ef4444', 13, true)}
+            ${svgLabel(186, 25, 'B', '#2563eb', 13, true)}
+            ${svgLabel(115, 67, 'C', '#16a34a', 13, true)}
+            ${svgLabel(64, 109, 'D', '#2563eb', 13, true)}
+            ${svgLabel(186, 109, 'E', '#ef4444', 13, true)}
+          </svg>
+        `
+      },
+      {
+        id: 10,
+        qEn: 'In the figure, $EDB$ is a straight line, $\\angle ADE = \\angle CDE$ and $\\angle ABD = \\angle CBD$. Since $\\angle ADB = \\angle CDB$, $BD = BD$ and $\\angle ABD = \\angle CBD$, $\\triangle ADB \\cong \\triangle CDB$ by ________.',
+        qZh: '圖中 $EDB$ 為直線，$\\angle ADE = \\angle CDE$ 且 $\\angle ABD = \\angle CBD$。由於 $\\angle ADB = \\angle CDB$、$BD = BD$ 及 $\\angle ABD = \\angle CBD$，$\\triangle ADB \\cong \\triangle CDB$ 的理由是 ________。',
+        ansEn: ['asa'],
+        ansZh: ['asa'],
+        displayAnsEn: 'ASA',
+        displayAnsZh: 'ASA',
+        svg: `
+          <svg viewBox="0 0 260 125" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="45" y1="62" x2="215" y2="62" stroke="#16a34a" stroke-width="2.2"/>
+            <polygon points="95,18 112,62 95,106 215,62" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="112" y1="62" x2="215" y2="62" stroke="#16a34a" stroke-width="2.8"/>
+            <path d="M 94 62 A 18 18 0 0 1 105 45" fill="none" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 94 62 A 18 18 0 0 0 105 79" fill="none" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 193 54 A 22 22 0 0 0 193 70" fill="none" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(89, 13, 'A', '#0f172a', 13, true)}
+            ${svgLabel(219, 66, 'B', '#2563eb', 13, true)}
+            ${svgLabel(89, 119, 'C', '#0f172a', 13, true)}
+            ${svgLabel(115, 76, 'D', '#16a34a', 13, true)}
+            ${svgLabel(32, 66, 'E', '#ef4444', 13, true)}
+          </svg>
+        `
+      }
+    ];
+
+    const mcQuestions = [
+      {
+        id: 1,
+        qEn: 'Refer to the figure. The reason for $\\triangle ABC \\cong \\triangle CDA$ is',
+        qZh: '參考附圖。$\\triangle ABC \\cong \\triangle CDA$ 的理由是',
+        optsEn: ['$\\text{SSS}$.', '$\\text{SAS}$.', '$\\text{AAS}$.', '$\\text{RHS}$.'],
+        optsZh: ['$\\text{SSS}$。', '$\\text{SAS}$。', '$\\text{AAS}$。', '$\\text{RHS}$。'],
+        correctIdx: 3,
+        expEn: '$\\angle BAC = \\angle DCA = 90^\\circ$ (given), hypotenuse $AC = CA$ (common side), and $BC = DA = 7\\text{ cm}$ $\\implies \\text{RHS}$.',
+        expZh: '$\\angle BAC = \\angle DCA = 90^\\circ$（已知），斜邊 $AC = CA$（公共邊），且 $BC = DA = 7\\text{ cm}$，故為 $\\text{RHS}$。',
+        svg: `
+          <svg viewBox="0 0 260 120" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="75,55 185,55 185,15" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="75,55 185,55 75,105" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="75" y1="55" x2="185" y2="55" stroke="#16a34a" stroke-width="2.5"/>
+            <polyline points="175,55 175,45 185,45" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="75,65 85,65 85,55" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(62, 59, 'A', '#0f172a', 12, true)}
+            ${svgLabel(62, 112, 'B', '#0f172a', 12, true)}
+            ${svgLabel(189, 59, 'C', '#0f172a', 12, true)}
+            ${svgLabel(189, 16, 'D', '#0f172a', 12, true)}
+            ${svgLabel(112, 28, '7 cm', '#ef4444', 10, false)}
+            ${svgLabel(128, 96, '7 cm', '#ef4444', 10, false)}
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        qEn: 'Refer to the figure. The reason for $\\triangle PQR \\cong \\triangle SRQ$ is',
+        qZh: '參考附圖。$\\triangle PQR \\cong \\triangle SRQ$ 的理由是',
+        optsEn: ['$\\text{SSS}$.', '$\\text{SAS}$.', '$\\text{AAS}$.', '$\\text{RHS}$.'],
+        optsZh: ['$\\text{SSS}$。', '$\\text{SAS}$。', '$\\text{AAS}$。', '$\\text{RHS}$。'],
+        correctIdx: 1,
+        expEn: '$PQ = SR = 4\\text{ cm}$ (given), $\\angle PQR = \\angle SRQ = 90^\\circ$ (given), and $QR = RQ$ (common side) $\\implies \\text{SAS}$.',
+        expZh: '$PQ = SR = 4\\text{ cm}$（已知），$\\angle PQR = \\angle SRQ = 90^\\circ$（已知），且 $QR = RQ$（公共邊），故為 $\\text{SAS}$。',
+        svg: `
+          <svg viewBox="0 0 260 115" class="w-full max-w-xs h-26 mx-auto">
+            <line x1="65" y1="95" x2="195" y2="95" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="65" y1="95" x2="65" y2="25" stroke="#ef4444" stroke-width="2.2"/>
+            <line x1="195" y1="95" x2="195" y2="25" stroke="#ef4444" stroke-width="2.2"/>
+            <line x1="65" y1="25" x2="195" y2="95" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="195" y1="25" x2="65" y2="95" stroke="#0f172a" stroke-width="1.8"/>
+            <polyline points="65,85 75,85 75,95" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            <polyline points="185,95 185,85 195,85" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+            ${svgLabel(51, 28, 'P', '#0f172a', 12, true)}
+            ${svgLabel(51, 102, 'Q', '#0f172a', 12, true)}
+            ${svgLabel(199, 102, 'R', '#0f172a', 12, true)}
+            ${svgLabel(199, 28, 'S', '#0f172a', 12, true)}
+            ${svgLabel(30, 62, '4 cm', '#ef4444', 10, false)}
+            ${svgLabel(201, 62, '4 cm', '#ef4444', 10, false)}
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        qEn: 'In the figure, $AED$ and $BEC$ are straight lines. It is given that $AD = BC$. Which of the following additional conditions is required so that $\\triangle ABC \\cong \\triangle CDA$?<br/>$\\text{I. } AB = CD \\quad \\text{II. } \\angle BAC = \\angle DCA \\quad \\text{III. } \\angle BCA = \\angle DAC$',
+        qZh: '圖中 $AED$ 和 $BEC$ 均為直線，且已知 $AD = BC$。下列哪項附加條件可使 $\\triangle ABC \\cong \\triangle CDA$？<br/>$\\text{I. } AB = CD \\quad \\text{II. } \\angle BAC = \\angle DCA \\quad \\text{III. } \\angle BCA = \\angle DAC$',
+        optsEn: ['$\\text{I or II}$', '$\\text{I or III}$', '$\\text{II or III}$', '$\\text{I, II or III}$'],
+        optsZh: ['$\\text{I 或 II}$', '$\\text{I 或 III}$', '$\\text{II 或 III}$', '$\\text{I、II 或 III}$'],
+        correctIdx: 1,
+        expEn: 'We already have $BC = DA$ (given) and $AC = CA$ (common side). Adding $\\text{I}$ ($AB = CD$) gives $\\text{SSS}$; adding $\\text{III}$ ($\\angle BCA = \\angle DAC$, included angle) gives $\\text{SAS}$; $\\text{II}$ gives $\\text{SSA}$ (invalid).',
+        expZh: '已知 $BC = DA$ 及公共邊 $AC = CA$。加上 $\\text{I}$（$AB = CD$）符合 $\\text{SSS}$；加上 $\\text{III}$（夾角 $\\angle BCA = \\angle DAC$）符合 $\\text{SAS}$；$\\text{II}$ 則構成無效的 $\\text{SSA}$。',
+        svg: `
+          <svg viewBox="0 0 260 120" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="95" y1="20" x2="165" y2="20" stroke="#16a34a" stroke-width="2.4"/>
+            <line x1="95" y1="20" x2="55" y2="105" stroke="#0f172a" stroke-width="2"/>
+            <line x1="165" y1="20" x2="205" y2="105" stroke="#0f172a" stroke-width="2"/>
+            <line x1="95" y1="20" x2="205" y2="105" stroke="#2563eb" stroke-width="2"/>
+            <line x1="165" y1="20" x2="55" y2="105" stroke="#2563eb" stroke-width="2"/>
+            ${svgLabel(90, 14, 'A', '#0f172a', 12, true)}
+            ${svgLabel(163, 14, 'C', '#0f172a', 12, true)}
+            ${svgLabel(126, 63, 'E', '#ef4444', 12, true)}
+            ${svgLabel(42, 112, 'B', '#0f172a', 12, true)}
+            ${svgLabel(208, 112, 'D', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        qEn: 'In the figure, $AFD$, $BFE$ and $BCD$ are straight lines. $\\angle BAD = \\angle BED = \\angle FCB = 90^\\circ$ and $AB = ED$. How many pairs of congruent triangles are there in the figure?',
+        qZh: '圖中 $AFD$、$BFE$ 和 $BCD$ 均為直線，$\\angle BAD = \\angle BED = \\angle FCB = 90^\\circ$ 且 $AB = ED$。圖中有多少對全等三角形？',
+        optsEn: ['none', '1 pair', '2 pairs', '3 pairs'],
+        optsZh: ['0 對', '1 對', '2 對', '3 對'],
+        correctIdx: 3,
+        expEn: 'There are 3 pairs: (1) $\\triangle ABD \\cong \\triangle EDB$ ($\\text{RHS}$); (2) $\\triangle ABF \\cong \\triangle EDF$ ($\\text{AAS}$); (3) $\\triangle FBC \\cong \\triangle FDC$ ($\\text{RHS}$).',
+        expZh: '共有 3 對全等三角形：(1) $\\triangle ABD \\cong \\triangle EDB$（$\\text{RHS}$）；(2) $\\triangle ABF \\cong \\triangle EDF$（$\\text{AAS}$）；(3) $\\triangle FBC \\cong \\triangle FDC$（$\\text{RHS}$）。',
+        svg: `
+          <svg viewBox="0 0 260 115" class="w-full max-w-xs h-26 mx-auto">
+            <line x1="40" y1="95" x2="220" y2="95" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="40,95 85,22 220,95" fill="rgba(37,99,235,0.05)" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="220,95 175,22 40,95" fill="rgba(22,163,74,0.05)" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="130" y1="46" x2="130" y2="95" stroke="#2563eb" stroke-width="2"/>
+            <line x1="58" y1="56" x2="67" y2="61" stroke="#ef4444" stroke-width="2"/>
+            <line x1="202" y1="56" x2="193" y2="61" stroke="#ef4444" stroke-width="2"/>
+            <polyline points="81,29 88,33 92,26" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <polyline points="179,29 172,33 168,26" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <polyline points="121,95 121,86 130,86" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            ${svgLabel(79, 17, 'A', '#0f172a', 12, true)}
+            ${svgLabel(173, 17, 'E', '#0f172a', 12, true)}
+            ${svgLabel(126, 39, 'F', '#ef4444', 12, true)}
+            ${svgLabel(27, 101, 'B', '#0f172a', 12, true)}
+            ${svgLabel(126, 110, 'C', '#0f172a', 12, true)}
+            ${svgLabel(223, 101, 'D', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        qEn: 'Which of the following is NOT a condition for congruent triangles?',
+        qZh: '下列哪一項並非全等三角形的判定條件？',
+        optsEn: ['$\\text{RHS}$', '$\\text{ASA}$', '$\\text{SSA}$', '$\\text{SSS}$'],
+        optsZh: ['$\\text{RHS}$', '$\\text{ASA}$', '$\\text{SSA}$', '$\\text{SSS}$'],
+        correctIdx: 2,
+        expEn: '$\\text{SSA}$ (two sides and a non-included angle) does not guarantee congruence because two different triangles can be formed.',
+        expZh: '$\\text{SSA}$（兩邊及非夾角相等）不能保證全等，因為可能形成兩個不同的三角形。',
+        svg: `
+          <svg viewBox="0 0 240 85" class="w-full max-w-xs h-20 mx-auto">
+            <line x1="30" y1="72" x2="210" y2="72" stroke="#0f172a" stroke-width="2"/>
+            <line x1="30" y1="72" x2="95" y2="16" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="95" y1="16" x2="175" y2="72" stroke="#ef4444" stroke-width="2.5"/>
+            <line x1="95" y1="16" x2="115" y2="72" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/>
+            ${svgLabel(90, 12, 'P', '#2563eb', 11, true)}
+            ${svgLabel(18, 76, 'Q', '#0f172a', 11, true)}
+            ${svgLabel(110, 83, 'R₁', '#ef4444', 10, true)}
+            ${svgLabel(172, 83, 'R₂', '#ef4444', 10, true)}
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        qEn: 'Refer to the figure. The reason for $\\triangle ABC \\cong \\triangle XYZ$ is',
+        qZh: '參考附圖。$\\triangle ABC \\cong \\triangle XYZ$ 的理由是',
+        optsEn: ['$\\text{AAS}$.', '$\\text{ASA}$.', '$\\text{RHS}$.', '$\\text{SAS}$.'],
+        optsZh: ['$\\text{AAS}$。', '$\\text{ASA}$。', '$\\text{RHS}$。', '$\\text{SAS}$。'],
+        correctIdx: 0,
+        expEn: '$\\angle B = \\angle Y = 90^\\circ$, $\\angle A = \\angle X$, and non-included side $AC = XZ \\implies \\text{AAS}$.',
+        expZh: '$\\angle B = \\angle Y = 90^\\circ$、$\\angle A = \\angle X$，加上非夾邊 $AC = XZ$，故為 $\\text{AAS}$。',
+        svg: `
+          <svg viewBox="0 0 260 95" class="w-full max-w-xs h-24 mx-auto">
+            <polygon points="25,75 68,25 128,75" fill="rgba(37,99,235,0.05)" stroke="#0f172a" stroke-width="2"/>
+            <polyline points="62,32 69,38 75,31" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <path d="M 38 75 A 13 13 0 0 0 34 64" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+            <path d="M 42 75 A 17 17 0 0 0 37 61" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+            <line x1="76" y1="70" x2="76" y2="80" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(12, 79, 'A', '#0f172a', 12, true)}
+            ${svgLabel(64, 18, 'B', '#0f172a', 12, true)}
+            ${svgLabel(132, 79, 'C', '#0f172a', 12, true)}
+
+            <polygon points="158,75 215,75 215,15" fill="rgba(22,163,74,0.05)" stroke="#0f172a" stroke-width="2"/>
+            <polyline points="206,75 206,66 215,66" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <path d="M 171 75 A 13 13 0 0 0 167 65" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+            <path d="M 175 75 A 17 17 0 0 0 170 62" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+            <line x1="182" y1="41" x2="190" y2="49" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(145, 79, 'X', '#0f172a', 12, true)}
+            ${svgLabel(219, 79, 'Y', '#0f172a', 12, true)}
+            ${svgLabel(217, 14, 'Z', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 7,
+        qEn: 'In the figure, $ABCDE \\cong GHIJK$. Find $x$ and $y$.',
+        qZh: '圖中 $ABCDE \\cong GHIJK$。求 $x$ 和 $y$。',
+        optsEn: ['$x = 60^\\circ, y = 8$', '$x = 60^\\circ, y = 9$', '$x = 75^\\circ, y = 8$', '$x = 75^\\circ, y = 9$'],
+        optsZh: ['$x = 60^\\circ, y = 8$', '$x = 60^\\circ, y = 9$', '$x = 75^\\circ, y = 8$', '$x = 75^\\circ, y = 9$'],
+        correctIdx: 3,
+        expEn: 'Since $ABCDE \\cong GHIJK$, corresponding angle $x = \\angle D = \\angle J = 75^\\circ$ and corresponding side $y = GH = AB = 9$.',
+        expZh: '由於 $ABCDE \\cong GHIJK$，對應角 $x = \\angle D = \\angle J = 75^\\circ$，且對應邊 $y = GH = AB = 9$。',
+        svg: `
+          <svg viewBox="0 0 280 120" class="w-full max-w-xs h-28 mx-auto">
+            <polygon points="25,68 68,24 114,72 108,95 65,68" fill="rgba(37,99,235,0.06)" stroke="#0f172a" stroke-width="2"/>
+            ${svgLabel(12, 74, 'G', '#0f172a', 12, true)}
+            ${svgLabel(37, 63, '60°', '#2563eb', 9.5, false)}
+            ${svgLabel(65, 18, 'H', '#0f172a', 12, true)}
+            ${svgLabel(117, 74, 'I', '#0f172a', 12, true)}
+            ${svgLabel(108, 108, 'J', '#ef4444', 12, true)}
+            ${svgLabel(90, 84, '75°', '#ef4444', 9.5, false)}
+            ${svgLabel(60, 82, 'K', '#0f172a', 12, true)}
+            ${svgLabel(22, 42, 'y cm', '#16a34a', 10, true)}
+
+            <polygon points="188,22 142,66 192,98 224,90 190,56" fill="rgba(22,163,74,0.06)" stroke="#0f172a" stroke-width="2"/>
+            ${svgLabel(187, 17, 'A', '#0f172a', 12, true)}
+            ${svgLabel(129, 70, 'B', '#0f172a', 12, true)}
+            ${svgLabel(188, 111, 'C', '#0f172a', 12, true)}
+            ${svgLabel(227, 94, 'D', '#ef4444', 12, true)}
+            ${svgLabel(207, 86, 'x', '#ef4444', 10, true)}
+            ${svgLabel(194, 57, 'E', '#0f172a', 12, true)}
+            ${svgLabel(143, 40, '9 cm', '#16a34a', 10, false)}
+            ${svgLabel(146, 94, '8 cm', '#0f172a', 10, false)}
+          </svg>
+        `
+      },
+      {
+        id: 8,
+        qEn: 'In the figure, $ABCD$ is a straight line. $AE = DE$ and $\\angle AEB = \\angle DEC$. Which of the following must be true?<br/>$\\text{I. } BE = CE \\quad \\text{II. } AC = BD \\quad \\text{III. } \\angle EBC = \\angle ECB$',
+        qZh: '圖中 $ABCD$ 為直線，$AE = DE$ 且 $\\angle AEB = \\angle DEC$。下列何者必為正確？<br/>$\\text{I. } BE = CE \\quad \\text{II. } AC = BD \\quad \\text{III. } \\angle EBC = \\angle ECB$',
+        optsEn: ['$\\text{I and II only}$', '$\\text{I and III only}$', '$\\text{II and III only}$', '$\\text{I, II and III}$'],
+        optsZh: ['$\\text{只有 I 及 II}$', '$\\text{只有 I 及 III}$', '$\\text{只有 II 及 III}$', '$\\text{I、II 及 III}$'],
+        correctIdx: 3,
+        expEn: '$AE = DE \\implies \\angle EAB = \\angle EDC$. Thus $\\triangle AEB \\cong \\triangle DEC$ ($\\text{ASA}$), giving $BE = CE$ ($\\text{I}$), $AB = DC \\implies AC = BD$ ($\\text{II}$), and $\\angle EBC = \\angle ECB$ ($\\text{III}$).',
+        expZh: '由 $AE = DE$ 得 $\\angle EAB = \\angle EDC$，故 $\\triangle AEB \\cong \\triangle DEC$（$\\text{ASA}$）。因此 $BE = CE$（$\\text{I}$ 正確）、$AB = DC \\implies AC = BD$（$\\text{II}$ 正確）及 $\\angle EBC = \\angle ECB$（$\\text{III}$ 正確）。',
+        svg: `
+          <svg viewBox="0 0 260 115" class="w-full max-w-xs h-26 mx-auto">
+            <polygon points="130,18 55,95 205,95" fill="rgba(37,99,235,0.05)" stroke="#0f172a" stroke-width="2"/>
+            <line x1="130" y1="18" x2="105" y2="95" stroke="#2563eb" stroke-width="2"/>
+            <line x1="130" y1="18" x2="155" y2="95" stroke="#2563eb" stroke-width="2"/>
+            <line x1="88" y1="53" x2="97" y2="61" stroke="#ef4444" stroke-width="2"/>
+            <line x1="172" y1="53" x2="163" y2="61" stroke="#ef4444" stroke-width="2"/>
+            <path d="M 118 30 A 16 16 0 0 0 125 34" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+            <path d="M 135 34 A 16 16 0 0 0 142 30" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+            ${svgLabel(126, 13, 'E', '#0f172a', 12, true)}
+            ${svgLabel(46, 108, 'A', '#0f172a', 12, true)}
+            ${svgLabel(100, 108, 'B', '#0f172a', 12, true)}
+            ${svgLabel(151, 108, 'C', '#0f172a', 12, true)}
+            ${svgLabel(203, 108, 'D', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 9,
+        qEn: 'In the figure, $PR$ and $QS$ intersect at $U$, and $RST$ is a straight line. If $\\triangle PQS \\cong \\triangle PRT$, which of the following must be true?<br/>$\\text{I. } \\angle QPR = \\angle SPT \\quad \\text{II. } PS = PT \\quad \\text{III. } \\angle QSR = \\angle QPR$',
+        qZh: '圖中 $PR$ 與 $QS$ 相交於 $U$，且 $RST$ 為直線。若 $\\triangle PQS \\cong \\triangle PRT$，下列何者必為正確？<br/>$\\text{I. } \\angle QPR = \\angle SPT \\quad \\text{II. } PS = PT \\quad \\text{III. } \\angle QSR = \\angle QPR$',
+        optsEn: ['$\\text{I and II only}$', '$\\text{I and III only}$', '$\\text{II and III only}$', '$\\text{I, II and III}$'],
+        optsZh: ['$\\text{只有 I 及 II}$', '$\\text{只有 I 及 III}$', '$\\text{只有 II 及 III}$', '$\\text{I、II 及 III}$'],
+        correctIdx: 3,
+        expEn: 'From $\\triangle PQS \\cong \\triangle PRT$: $\\angle QPS = \\angle RPT \\implies \\angle QPR = \\angle SPT$ ($\\text{I}$); $PS = PT$ ($\\text{II}$); and $\\angle PQS = \\angle PRT$ with $\\angle QUR = \\angle PUS \\implies \\angle QSR = \\angle QPR$ ($\\text{III}$).',
+        expZh: '由 $\\triangle PQS \\cong \\triangle PRT$ 得：$\\angle QPS = \\angle RPT \\implies \\angle QPR = \\angle SPT$（$\\text{I}$）；$PS = PT$（$\\text{II}$）；且由 $\\angle PQS = \\angle PRT$ 及對頂角得 $\\angle QSR = \\angle QPR$（$\\text{III}$）。',
+        svg: `
+          <svg viewBox="0 0 260 120" class="w-full max-w-xs h-28 mx-auto">
+            <line x1="65" y1="100" x2="205" y2="100" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="168,26 65,100 205,100" fill="rgba(37,99,235,0.05)" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="168,26 62,16 142,100" fill="rgba(22,163,74,0.05)" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="168" y1="26" x2="142" y2="100" stroke="#16a34a" stroke-width="2"/>
+            ${svgLabel(50, 15, 'Q', '#0f172a', 12, true)}
+            ${svgLabel(172, 24, 'P', '#0f172a', 12, true)}
+            ${svgLabel(98, 63, 'U', '#ef4444', 12, true)}
+            ${svgLabel(53, 112, 'R', '#0f172a', 12, true)}
+            ${svgLabel(138, 112, 'S', '#0f172a', 12, true)}
+            ${svgLabel(206, 112, 'T', '#0f172a', 12, true)}
+          </svg>
+        `
+      },
+      {
+        id: 10,
+        qEn: 'If $\\triangle DEF \\cong \\triangle MNP$, which of the following MUST be true?',
+        qZh: '若 $\\triangle DEF \\cong \\triangle MNP$，下列哪一項必定正確？',
+        optsEn: ['$DE = NP$', '$\\angle E = \\angle P$', '$DF = MP$', '$\\angle F = \\angle M$'],
+        optsZh: ['$DE = NP$', '$\\angle E = \\angle P$', '$DF = MP$', '$\\angle F = \\angle M$'],
+        correctIdx: 2,
+        expEn: 'Matching vertex order $D \\leftrightarrow M$, $E \\leftrightarrow N$, $F \\leftrightarrow P$ gives corresponding sides $DF = MP$.',
+        expZh: '按頂點對應順序 $D \\leftrightarrow M$、$E \\leftrightarrow N$、$F \\leftrightarrow P$，對應邊 $DF = MP$ 必定相等。',
+        svg: `
+          <svg viewBox="0 0 240 85" class="w-full max-w-xs h-20 mx-auto">
+            <polygon points="45,15 15,72 85,72" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <line x1="45" y1="15" x2="85" y2="72" stroke="#16a34a" stroke-width="3"/>
+            ${svgLabel(41, 11, 'D', '#ef4444', 11, true)}
+            ${svgLabel(4, 77, 'E', '#2563eb', 11, true)}
+            ${svgLabel(88, 77, 'F', '#16a34a', 11, true)}
+            <polygon points="175,15 145,72 215,72" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <line x1="175" y1="15" x2="215" y2="72" stroke="#16a34a" stroke-width="3"/>
+            ${svgLabel(171, 11, 'M', '#ef4444', 11, true)}
+            ${svgLabel(134, 77, 'N', '#2563eb', 11, true)}
+            ${svgLabel(218, 77, 'P', '#16a34a', 11, true)}
+          </svg>
+        `
+      }
+    ];
+
+    let fbUserAnswers = Array(fillBlankQuestions.length).fill('');
+    let fbChecked = false;
+    let mcUserSelections = Array(mcQuestions.length).fill(null);
+
+    // =========================================================================
+    // 4. INTERACTIVE VECTOR SVG OVERLAP & DRAG EXPLORER (SLIDE 5)
+    // =========================================================================
+    let explorerMode = 'triangle';
+    let dragObj = {
+      x: 470,
+      y: 170,
+      angle: 25,
+      flipped: false,
+      isDragging: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0
+    };
+
+    const SHAPES = {
+      triangle: {
+        baseCenter: { x: 210, y: 170 },
+        points: [
+          { x: 0, y: -95, labelBase: 'A', labelMove: 'P', color: COLORS.red },
+          { x: -85, y: 75, labelBase: 'B', labelMove: 'Q', color: COLORS.blue },
+          { x: 95, y: 75, labelBase: 'C', labelMove: 'R', color: COLORS.green }
+        ]
+      },
+      polygon: {
+        baseCenter: { x: 210, y: 170 },
+        points: [
+          { x: -75, y: -75, labelBase: 'A', labelMove: 'P', color: COLORS.red },
+          { x: 70, y: -85, labelBase: 'B', labelMove: 'Q', color: COLORS.blue },
+          { x: 95, y: 70, labelBase: 'C', labelMove: 'R', color: COLORS.green },
+          { x: -85, y: 80, labelBase: 'D', labelMove: 'S', color: COLORS.amber }
+        ]
+      }
+    };
+
+    function resetExplorer(modeOverride) {
+      if (modeOverride) explorerMode = modeOverride;
+      dragObj.x = 470;
+      dragObj.y = 170;
+      dragObj.angle = explorerMode === 'triangle' ? 25 : 0;
+      dragObj.flipped = false;
+      dragObj.isDragging = false;
+      if (currentSlide === 4) renderSlide();
+    }
+
+    function snapExplorer() {
+      const target = SHAPES[explorerMode].baseCenter;
+      dragObj.x = target.x;
+      dragObj.y = target.y;
+      dragObj.angle = 0;
+      dragObj.flipped = false;
+      const slider = document.getElementById('rotSlider');
+      const lbl = document.getElementById('rotValLabel');
+      if (slider) slider.value = 0;
+      if (lbl) lbl.textContent = '0°';
+      updateExplorerSvg();
+      updateExplorerFeedback();
+    }
+
+    function toggleFlipExplorer() {
+      dragObj.flipped = !dragObj.flipped;
+      updateExplorerSvg();
+      updateExplorerFeedback();
+    }
+
+    function updateRotationExplorer(val) {
+      dragObj.angle = parseInt(val, 10) || 0;
+      const slider = document.getElementById('rotSlider');
+      const lbl = document.getElementById('rotValLabel');
+      if (slider) slider.value = dragObj.angle;
+      if (lbl) lbl.textContent = `${dragObj.angle}°`;
+      updateExplorerSvg();
+      updateExplorerFeedback();
+    }
+
+    function getTransformedVertices() {
+      const shape = SHAPES[explorerMode];
+      const rad = (dragObj.angle * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return shape.points.map(pt => {
+        const lx = dragObj.flipped ? -pt.x : pt.x;
+        const ly = pt.y;
+        const rx = lx * cos - ly * sin;
+        const ry = lx * sin + ly * cos;
+        return {
+          x: dragObj.x + rx,
+          y: dragObj.y + ry,
+          labelMove: pt.labelMove,
+          color: pt.color
+        };
+      });
+    }
+
+    function checkIsOverlapped() {
+      const target = SHAPES[explorerMode].baseCenter;
+      const dist = Math.hypot(dragObj.x - target.x, dragObj.y - target.y);
+      const normAngle = ((dragObj.angle % 360) + 360) % 360;
+      const angleOk = normAngle <= 6 || normAngle >= 354;
+      return dist <= 14 && angleOk && !dragObj.flipped;
+    }
+
+    function buildExplorerSvgInner() {
+      const shape = SHAPES[explorerMode];
+      const overlapped = checkIsOverlapped();
+      const basePts = shape.points.map(pt => ({
+        x: shape.baseCenter.x + pt.x,
+        y: shape.baseCenter.y + pt.y,
+        label: pt.labelBase,
+        color: pt.color
+      }));
+      const movePts = getTransformedVertices();
+
+      let gridLines = '';
+      for (let gx = 0; gx <= 680; gx += 35) {
+        gridLines += `<line x1="${gx}" y1="0" x2="${gx}" y2="340" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+      for (let gy = 0; gy <= 340; gy += 35) {
+        gridLines += `<line x1="0" y1="${gy}" x2="680" y2="${gy}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+
+      const basePolyStr = basePts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      let baseEdges = '';
+      for (let i = 0; i < basePts.length; i++) {
+        const p1 = basePts[i];
+        const p2 = basePts[(i + 1) % basePts.length];
+        baseEdges += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${p1.color}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+      let baseNodes = basePts.map(p => {
+        const offX = p.x < shape.baseCenter.x ? -22 : 10;
+        const offY = p.y < shape.baseCenter.y ? -10 : 20;
+        return `
+          <circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${p.color}" stroke="#ffffff" stroke-width="2"/>
+          ${svgLabel(p.x + offX, p.y + offY, p.label, p.color, 18, true)}
+        `;
+      }).join('');
+
+      const movePolyStr = movePts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      let moveEdges = '';
+      for (let i = 0; i < movePts.length; i++) {
+        const p1 = movePts[i];
+        const p2 = movePts[(i + 1) % movePts.length];
+        moveEdges += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${p1.color}" stroke-width="3.5" stroke-dasharray="7,5" stroke-linecap="round"/>`;
+      }
+      let moveNodes = movePts.map(p => {
+        const offX = p.x < dragObj.x ? -20 : 10;
+        const offY = p.y < dragObj.y ? -10 : 20;
+        const txt = overlapped ? `=${p.labelMove}` : p.labelMove;
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#ffffff" stroke="${p.color}" stroke-width="3"/>
+          ${svgLabel((p.x + (overlapped ? 18 : offX)).toFixed(1), (p.y + offY).toFixed(1), txt, '#0f172a', 18, true)}
+        `;
+      }).join('');
+
+      return `
+        ${gridLines}
+        <polygon points="${basePolyStr}" fill="${overlapped ? 'rgba(22,163,74,0.18)' : 'rgba(37,99,235,0.09)'}"/>
+        ${baseEdges}
+        ${baseNodes}
+
+        <g id="movableSvgGroup" style="cursor: grab;">
+          <polygon points="${movePolyStr}" fill="${overlapped ? 'rgba(22,163,74,0.22)' : 'rgba(239,68,68,0.12)'}"/>
+          ${moveEdges}
+          ${moveNodes}
+          <circle cx="${dragObj.x.toFixed(1)}" cy="${dragObj.y.toFixed(1)}" r="6" fill="${overlapped ? '#16a34a' : '#475569'}" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+      `;
+    }
+
+    function updateExplorerSvg() {
+      const svgEl = document.getElementById('overlapSvg');
+      if (!svgEl) return;
+      svgEl.innerHTML = buildExplorerSvgInner();
+    }
+
+    function updateExplorerFeedback() {
+      const box = document.getElementById('explorerStatusBox');
+      if (!box) return;
+      const t = i18n[currentLang];
+      const matched = checkIsOverlapped();
+      if (matched) {
+        box.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold text-sm transition-all';
+        box.innerHTML = `✅ ${t.s5StatusMatched}`;
+      } else {
+        box.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-medium text-sm transition-all';
+        box.innerHTML = `🖐️ ${t.s5StatusUnmatched}`;
+      }
+      renderMathInElementSafe(box);
+    }
+
+    function attachSvgExplorerEvents() {
+      const svgEl = document.getElementById('overlapSvg');
+      if (!svgEl) return;
+
+      const getSvgCoords = (e) => {
+        const rect = svgEl.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = 680 / rect.width;
+        const scaleY = 340 / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      };
+
+      const onDown = (e) => {
+        const pos = getSvgCoords(e);
+        if (Math.hypot(pos.x - dragObj.x, pos.y - dragObj.y) < 135) {
+          dragObj.isDragging = true;
+          dragObj.dragOffsetX = pos.x - dragObj.x;
+          dragObj.dragOffsetY = pos.y - dragObj.y;
+        }
+      };
+
+      const onMove = (e) => {
+        if (!dragObj.isDragging) return;
+        e.preventDefault();
+        const pos = getSvgCoords(e);
+        dragObj.x = Math.max(85, Math.min(595, pos.x - dragObj.dragOffsetX));
+        dragObj.y = Math.max(85, Math.min(255, pos.y - dragObj.dragOffsetY));
+
+        const target = SHAPES[explorerMode].baseCenter;
+        const normAngle = ((dragObj.angle % 360) + 360) % 360;
+        if (Math.hypot(dragObj.x - target.x, dragObj.y - target.y) < 18 && (normAngle <= 5 || normAngle >= 355) && !dragObj.flipped) {
+          dragObj.x = target.x;
+          dragObj.y = target.y;
+          dragObj.angle = 0;
+          const slider = document.getElementById('rotSlider');
+          const lbl = document.getElementById('rotValLabel');
+          if (slider) slider.value = 0;
+          if (lbl) lbl.textContent = '0°';
+        }
+
+        updateExplorerSvg();
+        updateExplorerFeedback();
+      };
+
+      const onUp = () => {
+        dragObj.isDragging = false;
+      };
+
+      svgEl.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      svgEl.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // =========================================================================
+    // 5. SLIDE RENDERERS (SLIDES 1 TO 8)
+    // =========================================================================
+    function renderSlide1(t) {
+      return `
+        <div class="bg-slate-900 text-white p-8 sm:p-12 flex-grow flex flex-col justify-center relative overflow-hidden">
+          <div class="max-w-4xl relative z-10">
+            <span class="inline-block px-3.5 py-1.5 rounded-full bg-sky-500/20 text-sky-300 font-semibold text-xs sm:text-sm tracking-wide mb-4 border border-sky-400/30">
+              ${t.s1Tag}
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+              ${t.s1Title}
+            </h2>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+              ${t.s1Subtitle}
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center mb-8">
+              <div class="lg:col-span-7 bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-sky-400">${t.s1ObjTitle}</p>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+                  ${t.s1Objs.map(obj => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>${obj}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-col items-center">
+                <svg viewBox="0 0 280 120" class="w-full h-28">
+                  <line x1="65" y1="18" x2="25" y2="95" stroke="#ef4444" stroke-width="3.5"/>
+                  <line x1="25" y1="95" x2="115" y2="95" stroke="#2563eb" stroke-width="3.5"/>
+                  <line x1="115" y1="95" x2="65" y2="18" stroke="#16a34a" stroke-width="3.5"/>
+                  ${svgLabel(60, 14, 'A', '#ef4444', 14, true)}
+                  ${svgLabel(11, 102, 'B', '#2563eb', 14, true)}
+                  ${svgLabel(119, 102, 'C', '#16a34a', 14, true)}
+                  <text x="135" y="65" font-family="Times New Roman, serif" font-size="22" font-weight="700" fill="#38bdf8">≅</text>
+                  <line x1="215" y1="18" x2="175" y2="95" stroke="#ef4444" stroke-width="3.5"/>
+                  <line x1="175" y1="95" x2="265" y2="95" stroke="#2563eb" stroke-width="3.5"/>
+                  <line x1="265" y1="95" x2="215" y2="18" stroke="#16a34a" stroke-width="3.5"/>
+                  ${svgLabel(210, 14, 'X', '#ef4444', 14, true)}
+                  ${svgLabel(161, 102, 'Y', '#2563eb', 14, true)}
+                  ${svgLabel(268, 102, 'Z', '#16a34a', 14, true)}
+                </svg>
+                <p class="text-xs text-sky-300 font-bold mt-1">$\\triangle ABC \\cong \\triangle XYZ$</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="goToSlide(1)" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg transition active:scale-95">
+                ${t.s1StartBtn}
+              </button>
+              <button type="button" onclick="goToSlide(4)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-sm sm:text-base border border-slate-700 transition active:scale-95">
+                ${t.s1LabBtn}
+              </button>
+              <button type="button" onclick="goToSlide(5)" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow transition active:scale-95">
+                ${t.s1ExBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 2: Properties of Congruent Triangles
+    function renderSlide2(t) {
+      return `
+        <div class="p-6 sm:p-10 flex-grow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-1">
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${t.s2Title}</h2>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">$\\triangle ABC \\cong \\triangle XYZ$</span>
+            </div>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">${t.s2Sub}</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 480 245" class="w-full max-w-lg h-auto">
+                  <line x1="100" y1="35" x2="35" y2="195" stroke="#ef4444" stroke-width="5"/>
+                  <line x1="35" y1="195" x2="195" y2="195" stroke="#2563eb" stroke-width="5"/>
+                  <line x1="195" y1="195" x2="100" y2="35" stroke="#16a34a" stroke-width="5"/>
+                  <line x1="60" y1="112" x2="74" y2="118" stroke="#ef4444" stroke-width="3"/>
+                  <line x1="111" y1="188" x2="111" y2="202" stroke="#2563eb" stroke-width="3"/>
+                  <line x1="119" y1="188" x2="119" y2="202" stroke="#2563eb" stroke-width="3"/>
+                  <line x1="140" y1="114" x2="152" y2="106" stroke="#16a34a" stroke-width="3"/>
+                  <line x1="145" y1="121" x2="157" y2="113" stroke="#16a34a" stroke-width="3"/>
+                  <line x1="150" y1="128" x2="162" y2="120" stroke="#16a34a" stroke-width="3"/>
+                  <path d="M 90 59 A 26 26 0 0 0 113 57" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <path d="M 45 171 A 26 26 0 0 1 61 195" fill="none" stroke="#2563eb" stroke-width="3"/>
+                  <path d="M 169 195 A 26 26 0 0 1 181 172" fill="none" stroke="#16a34a" stroke-width="3"/>
+                  <circle cx="100" cy="35" r="7" fill="#ef4444"/>${svgLabel(93, 22, 'A', '#ef4444', 19, true)}
+                  <circle cx="35" cy="195" r="7" fill="#2563eb"/>${svgLabel(15, 205, 'B', '#2563eb', 19, true)}
+                  <circle cx="195" cy="195" r="7" fill="#16a34a"/>${svgLabel(202, 205, 'C', '#16a34a', 19, true)}
+                  ${svgLabel(80, 232, '△ABC', '#0f172a', 16, true)}
+
+                  <text x="228" y="125" font-family="Times New Roman, serif" font-weight="700" font-size="30" fill="#0f172a">≅</text>
+
+                  <line x1="380" y1="35" x2="445" y2="195" stroke="#ef4444" stroke-width="5"/>
+                  <line x1="445" y1="195" x2="285" y2="195" stroke="#2563eb" stroke-width="5"/>
+                  <line x1="285" y1="195" x2="380" y2="35" stroke="#16a34a" stroke-width="5"/>
+                  <line x1="420" y1="112" x2="406" y2="118" stroke="#ef4444" stroke-width="3"/>
+                  <line x1="361" y1="188" x2="361" y2="202" stroke="#2563eb" stroke-width="3"/>
+                  <line x1="369" y1="188" x2="369" y2="202" stroke="#2563eb" stroke-width="3"/>
+                  <line x1="340" y1="114" x2="328" y2="106" stroke="#16a34a" stroke-width="3"/>
+                  <line x1="335" y1="121" x2="323" y2="113" stroke="#16a34a" stroke-width="3"/>
+                  <line x1="330" y1="128" x2="318" y2="120" stroke="#16a34a" stroke-width="3"/>
+                  <path d="M 367 57 A 26 26 0 0 0 390 59" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <path d="M 419 195 A 26 26 0 0 1 435 171" fill="none" stroke="#2563eb" stroke-width="3"/>
+                  <path d="M 299 172 A 26 26 0 0 1 311 195" fill="none" stroke="#16a34a" stroke-width="3"/>
+                  <circle cx="380" cy="35" r="7" fill="#ef4444"/>${svgLabel(373, 22, 'X', '#ef4444', 19, true)}
+                  <circle cx="445" cy="195" r="7" fill="#2563eb"/>${svgLabel(452, 205, 'Y', '#2563eb', 19, true)}
+                  <circle cx="285" cy="195" r="7" fill="#16a34a"/>${svgLabel(265, 205, 'Z', '#16a34a', 19, true)}
+                  ${svgLabel(342, 232, '△XYZ', '#0f172a', 16, true)}
+                </svg>
+              </div>
+
+              <div class="lg:col-span-6 space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-2">${t.s2SidesTitle}</h3>
+                  <div class="grid grid-cols-3 gap-2 text-center font-bold text-xs sm:text-sm">
+                    <div class="p-2 rounded-xl bg-red-50 text-red-700 border border-red-200">$AB = XY$</div>
+                    <div class="p-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">$BC = YZ$</div>
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">$CA = ZX$</div>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-2">${t.s2AnglesTitle}</h3>
+                  <div class="grid grid-cols-3 gap-2 text-center font-bold text-xs sm:text-sm">
+                    <div class="p-2 rounded-xl bg-red-50 text-red-700 border border-red-200">$\\angle A = \\angle X$</div>
+                    <div class="p-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">$\\angle B = \\angle Y$</div>
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">$\\angle C = \\angle Z$</div>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                  <h3 class="font-bold text-blue-900 text-sm mb-2">${t.s2TestsTitle}</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                    ${t.s2TestsList.map(item => `
+                      <div class="bg-white px-2.5 py-1.5 rounded-lg border border-blue-100 flex items-center gap-2">
+                        <span class="font-extrabold text-blue-700">${item.code}</span>
+                        <span class="text-slate-700">${item.desc}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+                  ⚠️ ${t.s2Trap}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 3: Properties of Congruent Polygons
+    function renderSlide3(t) {
+      return `
+        <div class="p-6 sm:p-10 flex-grow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${t.s3Title}</h2>
+              <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">$ABCD \\cong PQRS$</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-4 sm:p-6 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 540 245" class="w-full max-w-xl h-auto">
+                  <line x1="75" y1="45" x2="195" y2="35" stroke="#ef4444" stroke-width="5"/>
+                  <line x1="195" y1="35" x2="225" y2="185" stroke="#2563eb" stroke-width="5"/>
+                  <line x1="225" y1="185" x2="55" y2="195" stroke="#16a34a" stroke-width="5"/>
+                  <line x1="55" y1="195" x2="75" y2="45" stroke="#d97706" stroke-width="5"/>
+                  <path d="M 72 68 A 24 24 0 0 0 98 43" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <path d="M 173 37 A 22 22 0 0 0 200 57" fill="none" stroke="#2563eb" stroke-width="3"/>
+                  <path d="M 220 162 A 24 24 0 0 0 201 186" fill="none" stroke="#16a34a" stroke-width="3"/>
+                  <path d="M 79 193 A 24 24 0 0 0 58 171" fill="none" stroke="#d97706" stroke-width="3"/>
+                  <circle cx="75" cy="45" r="7" fill="#ef4444"/>${svgLabel(54, 36, 'A', '#ef4444', 19, true)}
+                  <circle cx="195" cy="35" r="7" fill="#2563eb"/>${svgLabel(202, 30, 'B', '#2563eb', 19, true)}
+                  <circle cx="225" cy="185" r="7" fill="#16a34a"/>${svgLabel(233, 196, 'C', '#16a34a', 19, true)}
+                  <circle cx="55" cy="195" r="7" fill="#d97706"/>${svgLabel(34, 205, 'D', '#d97706', 19, true)}
+                  ${svgLabel(102, 228, 'ABCD', '#334155', 16, true)}
+
+                  <text x="255" y="122" font-family="Times New Roman, serif" font-weight="700" font-size="34" fill="#0f172a">≅</text>
+
+                  <line x1="335" y1="45" x2="455" y2="35" stroke="#ef4444" stroke-width="5"/>
+                  <line x1="455" y1="35" x2="485" y2="185" stroke="#2563eb" stroke-width="5"/>
+                  <line x1="485" y1="185" x2="315" y2="195" stroke="#16a34a" stroke-width="5"/>
+                  <line x1="315" y1="195" x2="335" y2="45" stroke="#d97706" stroke-width="5"/>
+                  <path d="M 332 68 A 24 24 0 0 0 358 43" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <path d="M 433 37 A 22 22 0 0 0 460 57" fill="none" stroke="#2563eb" stroke-width="3"/>
+                  <path d="M 480 162 A 24 24 0 0 0 461 186" fill="none" stroke="#16a34a" stroke-width="3"/>
+                  <path d="M 339 193 A 24 24 0 0 0 318 171" fill="none" stroke="#d97706" stroke-width="3"/>
+                  <circle cx="335" cy="45" r="7" fill="#ef4444"/>${svgLabel(314, 36, 'P', '#ef4444', 19, true)}
+                  <circle cx="455" cy="35" r="7" fill="#2563eb"/>${svgLabel(462, 30, 'Q', '#2563eb', 19, true)}
+                  <circle cx="485" cy="185" r="7" fill="#16a34a"/>${svgLabel(493, 196, 'R', '#16a34a', 19, true)}
+                  <circle cx="315" cy="195" r="7" fill="#d97706"/>${svgLabel(294, 205, 'S', '#d97706', 19, true)}
+                  ${svgLabel(362, 228, 'PQRS', '#334155', 16, true)}
+                </svg>
+              </div>
+
+              <div class="lg:col-span-5 flex flex-col gap-3.5">
+                <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200">
+                  <h3 class="font-bold text-blue-900 text-base mb-1">${t.s3DefTitle}</h3>
+                  <p class="text-slate-700 text-sm leading-relaxed">${t.s3DefText}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                  <h3 class="font-bold text-sky-300 text-base mb-1">${t.s3OrderTitle}</h3>
+                  <p class="text-slate-200 text-sm leading-relaxed">${t.s3OrderText}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p class="font-bold text-slate-800 text-xs uppercase tracking-wider">${t.s3ColorLegend}</p>
+                  <div class="text-xs sm:text-sm font-semibold text-red-600">● ${t.s3Red}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-blue-600">● ${t.s3Blue}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-emerald-600">● ${t.s3Green}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-amber-600">● ${t.s3Amber}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 4: Rigid Motions & Overlap Verification
+    function renderSlide4(t) {
+      const svgs = [
+        // 1. Translation
+        `<svg viewBox="0 0 260 130" class="w-full h-32">
+          <polygon points="55,25 25,105 95,105" fill="rgba(37,99,235,0.1)" stroke="#2563eb" stroke-width="2.5"/>
+          ${svgLabel(51, 19, 'A', '#ef4444', 13, true)}
+          ${svgLabel(13, 110, 'B', '#2563eb', 13, true)}
+          ${svgLabel(98, 110, 'C', '#16a34a', 13, true)}
+          <line x1="90" y1="62" x2="152" y2="62" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,3"/>
+          <polygon points="152,58 162,62 152,66" fill="#0f172a"/>
+          <polygon points="185,25 155,105 225,105" fill="rgba(22,163,74,0.1)" stroke="#16a34a" stroke-width="2.5"/>
+          ${svgLabel(181, 19, 'P', '#ef4444', 13, true)}
+          ${svgLabel(143, 110, 'Q', '#2563eb', 13, true)}
+          ${svgLabel(228, 110, 'R', '#16a34a', 13, true)}
+        </svg>`,
+        // 2. Rotation
+        `<svg viewBox="0 0 260 130" class="w-full h-32">
+          <polygon points="62,25 32,95 95,95" fill="rgba(37,99,235,0.1)" stroke="#2563eb" stroke-width="2.5"/>
+          ${svgLabel(58, 19, 'A', '#ef4444', 13, true)}
+          ${svgLabel(20, 102, 'B', '#2563eb', 13, true)}
+          ${svgLabel(98, 102, 'C', '#16a34a', 13, true)}
+          <circle cx="128" cy="95" r="3.5" fill="#0f172a"/>
+          ${svgLabel(124, 112, 'O', '#0f172a', 12, true)}
+          <path d="M 105 42 A 42 42 0 0 1 155 42" fill="none" stroke="#d97706" stroke-width="2"/>
+          <polygon points="154,37 161,45 150,45" fill="#d97706"/>
+          <polygon points="225,58 155,28 155,95" fill="rgba(22,163,74,0.1)" stroke="#16a34a" stroke-width="2.5"/>
+          ${svgLabel(229, 62, 'P', '#ef4444', 13, true)}
+          ${svgLabel(148, 22, 'Q', '#2563eb', 13, true)}
+          ${svgLabel(148, 110, 'R', '#16a34a', 13, true)}
+        </svg>`,
+        // 3. Reflection
+        `<svg viewBox="0 0 260 130" class="w-full h-32">
+          <line x1="130" y1="12" x2="130" y2="118" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,4"/>
+          <polygon points="82,25 35,105 108,105" fill="rgba(37,99,235,0.1)" stroke="#2563eb" stroke-width="2.5"/>
+          ${svgLabel(78, 19, 'A', '#ef4444', 13, true)}
+          ${svgLabel(22, 110, 'B', '#2563eb', 13, true)}
+          ${svgLabel(111, 110, 'C', '#16a34a', 13, true)}
+          <polygon points="178,25 225,105 152,105" fill="rgba(22,163,74,0.1)" stroke="#16a34a" stroke-width="2.5"/>
+          ${svgLabel(174, 19, 'P', '#ef4444', 13, true)}
+          ${svgLabel(228, 110, 'Q', '#2563eb', 13, true)}
+          ${svgLabel(140, 110, 'R', '#16a34a', 13, true)}
+        </svg>`
+      ];
+
+      return `
+        <div class="p-6 sm:p-10 flex-grow flex flex-col justify-between">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">${t.s4Title}</h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">${t.s4Sub}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+              ${t.s4Cards.map((c, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between shadow-sm">
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-base sm:text-lg mb-2">${c.title}</h3>
+                    <div class="bg-white rounded-xl p-2 border border-slate-200/80 mb-3">
+                      ${svgs[idx]}
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${c.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs sm:text-sm font-bold">
+            ✨ ${t.s4Footer}
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 5: Interactive SVG Overlap & Drag Explorer
+    function renderSlide5(t) {
+      const pairs = explorerMode === 'triangle'
+        ? [
+            { label: '$A \\leftrightarrow P,\\; \\angle A = \\angle P,\\; AB = PQ$', color: 'text-red-600 bg-red-50 border-red-200' },
+            { label: '$B \\leftrightarrow Q,\\; \\angle B = \\angle Q,\\; BC = QR$', color: 'text-blue-600 bg-blue-50 border-blue-200' },
+            { label: '$C \\leftrightarrow R,\\; \\angle C = \\angle R,\\; CA = RP$', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' }
+          ]
+        : [
+            { label: '$A \\leftrightarrow P,\\; \\angle A = \\angle P,\\; AB = PQ$', color: 'text-red-600 bg-red-50 border-red-200' },
+            { label: '$B \\leftrightarrow Q,\\; \\angle B = \\angle Q,\\; BC = QR$', color: 'text-blue-600 bg-blue-50 border-blue-200' },
+            { label: '$C \\leftrightarrow R,\\; \\angle C = \\angle R,\\; CD = RS$', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+            { label: '$D \\leftrightarrow S,\\; \\angle D = \\angle S,\\; DA = SP$', color: 'text-amber-600 bg-amber-50 border-amber-200' }
+          ];
+
+      return `
+        <div class="p-5 sm:p-8 flex-grow flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${t.s5Title}</h2>
+              <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button type="button" onclick="resetExplorer('triangle')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${explorerMode === 'triangle' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'}">
+                  ${t.s5ModeTri}
+                </button>
+                <button type="button" onclick="resetExplorer('polygon')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${explorerMode === 'polygon' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'}">
+                  ${t.s5ModePoly}
+                </button>
+              </div>
+            </div>
+            <p class="text-slate-600 text-xs sm:text-sm mb-3">${t.s5Sub}</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div class="lg:col-span-8 flex flex-col gap-2.5">
+                <div class="relative w-full h-[330px] bg-slate-50 rounded-2xl border-2 border-slate-200 overflow-hidden shadow-inner">
+                  <svg id="overlapSvg" viewBox="0 0 680 340" class="interactive-svg w-full h-full block">
+                    ${buildExplorerSvgInner()}
+                  </svg>
+                  <div class="absolute bottom-2.5 left-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 border border-slate-200 pointer-events-none">
+                    ${t.s5DragHint}
+                  </div>
+                </div>
+                <div id="explorerStatusBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-medium text-sm">
+                  🖐️ ${t.s5StatusUnmatched}
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-col justify-between bg-slate-50 rounded-2xl p-4 border border-slate-200 gap-3">
+                <div class="space-y-3">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                      <span>${t.s5Rotate}</span>
+                      <span id="rotValLabel" class="font-bold text-blue-600">${dragObj.angle}°</span>
+                    </div>
+                    <input
+                      id="rotSlider"
+                      type="range"
+                      min="-180"
+                      max="180"
+                      value="${dragObj.angle}"
+                      oninput="updateRotationExplorer(this.value)"
+                      class="w-full accent-blue-600 cursor-pointer"
+                    />
+                    <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                      <button type="button" onclick="updateRotationExplorer((dragObj.angle + 90) > 180 ? dragObj.angle - 270 : dragObj.angle + 90)" class="py-1 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">+90°</button>
+                      <button type="button" onclick="updateRotationExplorer((dragObj.angle + 180) > 180 ? dragObj.angle - 180 : dragObj.angle + 180)" class="py-1 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">+180°</button>
+                      <button type="button" onclick="updateRotationExplorer(0)" class="py-1 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">0°</button>
+                    </div>
+                  </div>
+
+                  <button type="button" onclick="toggleFlipExplorer()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 shadow-sm transition flex items-center justify-center gap-2">
+                    <span>⇄</span>
+                    <span>${t.s5FlipBtn}</span>
+                  </button>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="snapExplorer()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition">
+                      ✨ ${t.s5SnapBtn}
+                    </button>
+                    <button type="button" onclick="resetExplorer()" class="py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm shadow transition">
+                      ↺ ${t.s5ResetBtn}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 space-y-1.5">
+                  <p class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">${t.s5MatchedListTitle}</p>
+                  ${pairs.map(p => `
+                    <div class="px-3 py-1.5 rounded-xl border text-xs font-bold ${p.color}">
+                      ● ${p.label}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 6: 20 Graded Step-by-Step Guided Exercises
+    function buildGradedCardHtml(ex, idx) {
+      const t = i18n[currentLang];
+      const st = gradedState[idx];
+      const isAllDone = st.statuses.every(s => s === 'correct');
+      const promptText = currentLang === 'en' ? ex.promptEn : ex.promptZh;
+      const levelText = currentLang === 'en' ? ex.levelEn : ex.levelZh;
+
+      return `
+        <div id="graded-card-${idx}" class="p-4 rounded-2xl border ${isAllDone ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} flex flex-col justify-between gap-3 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-extrabold text-xs">
+                  Q${ex.id}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-xs">
+                  ${levelText}
+                </span>
+              </div>
+              <button type="button" onclick="resetGradedExercise(${idx})" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">
+                ${t.gResetExBtn}
+              </button>
+            </div>
+
+            <p class="text-sm font-bold text-slate-900 leading-snug mb-2">${promptText}</p>
+            <div class="bg-white rounded-xl p-2 border border-slate-200/80 mb-3">
+              ${ex.svg}
+            </div>
+
+            <div class="space-y-2.5">
+              ${ex.steps.map((step, sIdx) => {
+                const isUnlocked = sIdx <= st.unlockedStep;
+                const status = st.statuses[sIdx];
+                const beforeTxt = currentLang === 'en' ? step.beforeEn : step.beforeZh;
+                const afterTxt = currentLang === 'en' ? step.afterEn : step.afterZh;
+                const hintTxt = currentLang === 'en' ? step.hintEn : step.hintZh;
+
+                if (!isUnlocked) {
+                  return `
+                    <div class="p-2.5 rounded-xl bg-slate-100/80 border border-dashed border-slate-300 text-xs text-slate-400 font-medium flex items-center gap-2">
+                      <span>🔒</span>
+                      <span>${t.gStepLabel} ${sIdx + 1}: ${t.gLockedText}</span>
+                    </div>
+                  `;
+                }
+
+                let inputStyle = 'border-slate-300 bg-white text-slate-900 focus:ring-blue-500';
+                let rowBg = 'bg-white border-slate-200';
+                if (status === 'correct') {
+                  inputStyle = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+                  rowBg = 'bg-emerald-50/60 border-emerald-300';
+                } else if (status === 'wrong') {
+                  inputStyle = 'border-red-500 bg-red-50 text-red-700 focus:ring-red-500';
+                  rowBg = 'bg-red-50/60 border-red-300';
+                }
+
+                const isReasonChoiceStep = Array.isArray(step.reasonChoicesEn);
+                const choicesList = isReasonChoiceStep
+                  ? (currentLang === 'en' ? step.reasonChoicesEn : step.reasonChoicesZh)
+                  : [];
+                const chosenIdx = st.selectedOptionIdx[sIdx];
+                const optLetters = ['A', 'B', 'C', 'D'];
+                const safeVal = (st.inputs[sIdx] || '').replace(/"/g, '&quot;');
+
+                return `
+                  <div class="p-3 rounded-xl border ${rowBg} transition">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                      <span class="font-extrabold text-blue-700 mr-1">${t.gStepLabel} ${sIdx + 1}:</span>
+                      <span>${beforeTxt}</span>
+                      ${isReasonChoiceStep ? `
+                        <span class="px-2.5 py-0.5 rounded-lg border-2 font-extrabold text-xs sm:text-sm ${
+                          status === 'correct'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                            : status === 'wrong'
+                              ? 'border-red-500 bg-red-50 text-red-700'
+                              : 'border-blue-300 bg-blue-50/60 text-blue-800'
+                        }">
+                          ${chosenIdx !== null ? choicesList[chosenIdx] : (currentLang === 'en' ? 'Choose A–D below' : '請從下方選出理由')}
+                        </span>
+                      ` : `
+                        <input
+                          id="graded-input-${idx}-${sIdx}"
+                          type="text"
+                          value="${safeVal}"
+                          oninput="gradedState[${idx}].inputs[${sIdx}] = this.value"
+                          onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkGradedStep(${idx}, ${sIdx}); }"
+                          ${status === 'correct' ? 'readonly' : ''}
+                          placeholder="?"
+                          class="w-24 sm:w-28 px-2.5 py-1 rounded-lg border-2 font-extrabold text-center text-xs sm:text-sm focus:outline-none focus:ring-2 ${inputStyle}"
+                        />
+                      `}
+                      <span>${afterTxt}</span>
+                    </div>
+
+                    ${isReasonChoiceStep ? `
+                      <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        ${choicesList.map((choiceText, oIdx) => {
+                          let pillClass = 'bg-slate-50 hover:bg-blue-50 border-slate-300 text-slate-800';
+                          if (status === 'correct') {
+                            if (oIdx === step.correctReasonIdx) {
+                              pillClass = 'bg-emerald-600 border-emerald-600 text-white font-extrabold shadow-sm';
+                            } else {
+                              pillClass = 'bg-slate-100 border-slate-200 text-slate-400 opacity-70';
+                            }
+                          } else if (chosenIdx === oIdx && status === 'wrong') {
+                            pillClass = 'bg-red-600 border-red-600 text-white font-extrabold shadow-sm';
+                          }
+                          return `
+                            <button
+                              type="button"
+                              onclick="selectGradedReasonOption(${idx}, ${sIdx}, ${oIdx})"
+                              ${status === 'correct' ? 'disabled' : ''}
+                              class="px-2.5 py-1.5 rounded-lg border text-left text-xs font-bold transition flex items-center gap-1.5 ${pillClass}"
+                            >
+                              <span class="px-1.5 py-0.5 rounded bg-black/10 text-[11px] font-extrabold">${optLetters[oIdx]}</span>
+                              <span>${choiceText}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        ${status !== 'correct' ? `
+                          ${!isReasonChoiceStep ? `
+                            <button type="button" onclick="checkGradedStep(${idx}, ${sIdx})" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+                              ${t.gCheckStepBtn}
+                            </button>
+                          ` : ''}
+                          <button type="button" onclick="toggleGradedHint(${idx}, ${sIdx})" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition">
+                            ${t.gHintBtn}
+                          </button>
+                          <button type="button" onclick="revealGradedStep(${idx}, ${sIdx})" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs transition">
+                            ${t.gRevealStepBtn}
+                          </button>
+                        ` : `
+                          <span class="text-xs font-extrabold text-emerald-700 flex items-center gap-1">
+                            ✅ ${t.gCorrectBadge}
+                          </span>
+                        `}
+                      </div>
+                    </div>
+
+                    ${status === 'wrong' ? `
+                      <div class="mt-2 p-2 rounded-lg bg-red-100 border border-red-300 text-red-800 text-xs font-semibold">
+                        ❌ ${t.gWrongBadge}
+                      </div>
+                    ` : ''}
+
+                    ${st.showHint[sIdx] && status !== 'correct' ? `
+                      <div class="mt-1.5 p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                        💡 ${hintTxt}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${isAllDone ? `
+            <div class="p-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold text-center shadow-sm">
+              🎉 ${t.gCompletedBanner}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderSlide6Graded(t) {
+      const completedCount = gradedState.filter(st => st.statuses.every(s => s === 'correct')).length;
+      const filteredList = gradedExercises
+        .map((ex, idx) => ({ ex, idx }))
+        .filter(({ ex }) => gradedFilter === 'all' || ex.category === gradedFilter);
+
+      return `
+        <div class="p-4 sm:p-7 flex-grow flex flex-col justify-between max-h-[660px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${t.gTitle}</h2>
+              <p class="text-slate-600 text-xs sm:text-sm">${t.gSub}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="gradedCompletedBadge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm">
+                ${t.gCompletedLabel} ${completedCount} / ${gradedExercises.length}
+              </span>
+              <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+                <button type="button" onclick="setGradedFilter('all')" class="px-2.5 py-1 rounded-lg transition ${gradedFilter === 'all' ? 'bg-blue-600 text-white shadow' : 'text-slate-600'}">
+                  ${t.gFilterAll}
+                </button>
+                <button type="button" onclick="setGradedFilter('calc')" class="px-2.5 py-1 rounded-lg transition ${gradedFilter === 'calc' ? 'bg-blue-600 text-white shadow' : 'text-slate-600'}">
+                  ${t.gFilterCalc}
+                </button>
+                <button type="button" onclick="setGradedFilter('proof')" class="px-2.5 py-1 rounded-lg transition ${gradedFilter === 'proof' ? 'bg-blue-600 text-white shadow' : 'text-slate-600'}">
+                  ${t.gFilterProof}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="gradedGridContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-y-auto pr-1.5 custom-scroll flex-grow">
+            ${filteredList.map(({ ex, idx }) => buildGradedCardHtml(ex, idx)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 7: Quiz of 10 Fill-in-the-Blank Questions
+    function renderSlide7FillBlanks(t) {
+      let scoreHtml = '';
+      if (fbChecked) {
+        let correctCount = 0;
+        fillBlankQuestions.forEach((q, idx) => {
+          const val = normalizeInput(fbUserAnswers[idx]);
+          const validList = (currentLang === 'en' ? q.ansEn : q.ansZh).map(normalizeInput);
+          if (val !== '' && validList.includes(val)) correctCount++;
+        });
+        scoreHtml = `
+          <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">
+            ${t.s7ScorePrefix} ${correctCount} / ${fillBlankQuestions.length}
+          </span>
+        `;
+      }
+
+      return `
+        <div class="p-5 sm:p-8 flex-grow flex flex-col justify-between max-h-[650px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${t.s7Title}</h2>
+              <p class="text-slate-600 text-xs sm:text-sm">${t.s7Sub}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${scoreHtml}
+              <button type="button" onclick="checkFillBlanks()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow transition">
+                ${t.s7CheckBtn}
+              </button>
+              <button type="button" onclick="showFillBlankSolutions()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition">
+                ${t.s7ShowAnsBtn}
+              </button>
+              <button type="button" onclick="resetFillBlanks()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition">
+                ${t.s7ResetBtn}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 overflow-y-auto pr-1 custom-scroll flex-grow">
+            ${fillBlankQuestions.map((q, idx) => {
+              const qText = currentLang === 'en' ? q.qEn : q.qZh;
+              const userVal = (fbUserAnswers[idx] || '').replace(/"/g, '&quot;');
+              const validList = (currentLang === 'en' ? q.ansEn : q.ansZh).map(normalizeInput);
+              const isCorrect = fbChecked && normalizeInput(fbUserAnswers[idx]) !== '' && validList.includes(normalizeInput(fbUserAnswers[idx]));
+              const isWrong = fbChecked && !isCorrect;
+              const dispAns = currentLang === 'en' ? q.displayAnsEn : q.displayAnsZh;
+
+              let borderClass = 'border-slate-200 bg-slate-50';
+              let inputBorder = 'border-slate-300 bg-white text-slate-900';
+              if (isCorrect) {
+                borderClass = 'border-emerald-400 bg-emerald-50/70';
+                inputBorder = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+              }
+              if (isWrong) {
+                borderClass = 'border-red-400 bg-red-50/70';
+                inputBorder = 'border-red-500 bg-red-50 text-red-700';
+              }
+
+              return `
+                <div class="p-3.5 rounded-2xl border ${borderClass} flex flex-col justify-between gap-2 transition">
+                  <div class="flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                      ${q.id}
+                    </span>
+                    <p class="text-sm font-semibold text-slate-800 leading-snug">${qText}</p>
+                  </div>
+                  <div class="bg-white rounded-xl p-1 border border-slate-100">
+                    ${q.svg}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value="${userVal}"
+                      oninput="fbUserAnswers[${idx}] = this.value"
+                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkFillBlanks(); }"
+                      placeholder="..."
+                      class="w-full px-3 py-1.5 rounded-xl border-2 ${inputBorder} text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    ${fbChecked ? (isCorrect
+                      ? `<span class="text-emerald-600 font-extrabold text-sm shrink-0">✓</span>`
+                      : `<span class="text-red-600 font-extrabold text-xs shrink-0">✗ ${dispAns}</span>`
+                    ) : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Slide 8: Multiple-Choice Quiz
+    function renderSlide8MC(t) {
+      let correctCount = 0;
+      mcQuestions.forEach((q, idx) => {
+        if (mcUserSelections[idx] !== null && mcUserSelections[idx] === q.correctIdx) {
+          correctCount++;
+        }
+      });
+
+      return `
+        <div class="p-5 sm:p-8 flex-grow flex flex-col justify-between max-h-[650px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${t.s8Title}</h2>
+              <p class="text-slate-600 text-xs sm:text-sm">${t.s8Sub}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="px-3.5 py-1.5 rounded-xl bg-blue-100 text-blue-900 font-extrabold text-sm">
+                ${t.s8ScorePrefix} ${correctCount} / ${mcQuestions.length}
+              </span>
+              <button type="button" onclick="resetMcQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition">
+                ${t.s8ResetBtn}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-1 custom-scroll flex-grow">
+            ${mcQuestions.map((q, qIdx) => {
+              const qText = currentLang === 'en' ? q.qEn : q.qZh;
+              const opts = currentLang === 'en' ? q.optsEn : q.optsZh;
+              const exp = currentLang === 'en' ? q.expEn : q.expZh;
+              const selected = mcUserSelections[qIdx];
+              const letters = ['A', 'B', 'C', 'D'];
+
+              return `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <div class="flex items-start gap-2.5 mb-2">
+                      <span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                        Q${q.id}
+                      </span>
+                      <p class="text-sm font-bold text-slate-900 leading-snug">${qText}</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-1.5 border border-slate-100 mb-2.5">
+                      ${q.svg}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${opts.map((opt, oIdx) => {
+                        let btnClass = 'bg-white hover:bg-blue-50 border-slate-200 text-slate-800';
+                        if (selected !== null) {
+                          if (oIdx === q.correctIdx) {
+                            btnClass = 'bg-emerald-600 border-emerald-600 text-white font-bold';
+                          } else if (oIdx === selected) {
+                            btnClass = 'bg-red-600 border-red-600 text-white font-bold';
+                          } else {
+                            btnClass = 'bg-white border-slate-200 text-slate-400';
+                          }
+                        }
+                        return `
+                          <button
+                            type="button"
+                            onclick="selectMcOption(${qIdx}, ${oIdx})"
+                            class="px-3 py-2 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${btnClass}"
+                          >
+                            <span class="font-extrabold mr-1">${letters[oIdx]}.</span> ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                  ${selected !== null ? `
+                    <div class="p-2.5 rounded-xl text-xs font-medium ${selected === q.correctIdx ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-900 border border-red-200'}">
+                      ${selected === q.correctIdx ? '✅ ' : '❌ '} ${exp}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. QUIZ ACTIONS, KATEX AUTO-RENDER & NAVIGATION CONTROLLER
+    // =========================================================================
+    function renderMathInElementSafe(targetEl) {
+      if (typeof renderMathInElement === 'function' && targetEl) {
+        try {
+          renderMathInElement(targetEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          // Graceful fallback if KaTeX encounters unusual syntax
+        }
+      }
+    }
+
+    function safeRenderAllMath() {
+      const container = document.getElementById('slideContainer');
+      if (container) renderMathInElementSafe(container);
+    }
+
+    function checkFillBlanks() {
+      const scrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      const savedScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+      fbChecked = true;
+      renderSlide();
+      const restoredScrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      if (restoredScrollEl) restoredScrollEl.scrollTop = savedScrollTop;
+    }
+
+    function showFillBlankSolutions() {
+      const scrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      const savedScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+      fillBlankQuestions.forEach((q, idx) => {
+        fbUserAnswers[idx] = currentLang === 'en' ? q.displayAnsEn : q.ansZh[0];
+      });
+      fbChecked = true;
+      renderSlide();
+      const restoredScrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      if (restoredScrollEl) restoredScrollEl.scrollTop = savedScrollTop;
+    }
+
+    function resetFillBlanks() {
+      fbUserAnswers = Array(fillBlankQuestions.length).fill('');
+      fbChecked = false;
+      renderSlide();
+    }
+
+    function selectMcOption(qIdx, oIdx) {
+      const scrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      const savedScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+      mcUserSelections[qIdx] = oIdx;
+      renderSlide();
+      const restoredScrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      if (restoredScrollEl) restoredScrollEl.scrollTop = savedScrollTop;
+    }
+
+    function resetMcQuiz() {
+      mcUserSelections = Array(mcQuestions.length).fill(null);
+      renderSlide();
+    }
+
+    function toggleLanguage() {
+      const scrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      const savedScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+      currentLang = currentLang === 'en' ? 'zh' : 'en';
+      renderSlide();
+      const restoredScrollEl = document.querySelector('#slideContainer .overflow-y-auto');
+      if (restoredScrollEl) restoredScrollEl.scrollTop = savedScrollTop;
+    }
+
+    function changeSlide(delta) {
+      const next = currentSlide + delta;
+      if (next >= 0 && next < totalSlides) {
+        currentSlide = next;
+        renderSlide();
+      }
+    }
+
+    function goToSlide(idx) {
+      if (idx >= 0 && idx < totalSlides) {
+        currentSlide = idx;
+        renderSlide();
+      }
+    }
+
+    function renderSlide() {
+      const t = i18n[currentLang];
+
+      document.getElementById('navTitle').textContent = t.navTitle;
+      document.getElementById('navSubtitle').textContent = t.navSubtitle;
+      document.getElementById('langBtnLabel').textContent = t.langBtnLabel;
+      document.getElementById('prevLabel').textContent = t.prev;
+      document.getElementById('nextLabel').textContent = t.next;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+      const dotsEl = document.getElementById('slideDots');
+      dotsEl.innerHTML = Array.from({ length: totalSlides }, (_, idx) => `
+        <button
+          type="button"
+          onclick="goToSlide(${idx})"
+          aria-label="Slide ${idx + 1}"
+          class="h-2.5 rounded-full transition-all ${idx === currentSlide ? 'w-7 bg-sky-400' : 'w-2.5 bg-slate-600 hover:bg-slate-400'}"
+        ></button>
+      `).join('');
+
+      const topicBar = document.getElementById('slideTopicBar');
+      topicBar.innerHTML = t.slideNames.map((name, idx) => `
+        <button
+          type="button"
+          onclick="goToSlide(${idx})"
+          class="px-2 py-1 rounded-lg transition whitespace-nowrap ${idx === currentSlide ? 'bg-blue-100 text-blue-800 font-bold' : 'hover:bg-slate-100 text-slate-500'}"
+        >
+          ${name}
+        </button>
+      `).join('');
+
+      const container = document.getElementById('slideContainer');
+
+      switch (currentSlide) {
+        case 0: container.innerHTML = renderSlide1(t); break;
+        case 1: container.innerHTML = renderSlide2(t); break;
+        case 2: container.innerHTML = renderSlide3(t); break;
+        case 3: container.innerHTML = renderSlide4(t); break;
+        case 4:
+          container.innerHTML = renderSlide5(t);
+          attachSvgExplorerEvents();
+          updateExplorerFeedback();
+          break;
+        case 5: container.innerHTML = renderSlide6Graded(t); break;
+        case 6: container.innerHTML = renderSlide7FillBlanks(t); break;
+        case 7: container.innerHTML = renderSlide8MC(t); break;
+      }
+
+      renderMathInElementSafe(container);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    window.onload = function () {
+      renderSlide();
+      setTimeout(safeRenderAllMath, 150);
+    };
+  </script>
+</body>
+</html>
